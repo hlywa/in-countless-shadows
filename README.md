@@ -2,39 +2,48 @@
 
 I am interested in sonnets as engines of possibility. In the same way that a deckbuilder derives its possibility space from the relationships between individual cards, a sonnet derives its possibilities from the relationships between individual words, rhythmic patterns, rhyme, and rhetorical structure.
 
-Drawing on Simon Palfrey's account of poetic form and existing practices of sonnet pedagogy, I want to explore these relationships through puzzle design. I am interested in how players develop an understanding of a system through manipulating its constituent parts.
-
-I am beginning with Shakespeare's Sonnet 17.
-
-My development methodology is to examine existing exercises in sonnet pedagogy and explore how those exercises can become meaningful gameplay mechanics.
-
-First shown at [Game Poems](https://luma.com/gamepoems), a session of the Computational Poetry Reading Group at tiat.
-
-## Run the game
-
-Open `project.godot` in **Godot 4.7.2 stable**, wait for the assets to import, and press **F5**. [Play in the browser](https://hlywa.github.io/in-countless-shadows/)
+In the first puzzle, the player rebuilds one line of Shakespeare’s Sonnet 17. In the full poem, the same words can move between lines. Moving a word changes what the player hears when they read the poem back. [Play in the browser](https://hlywa.github.io/in-countless-shadows/)
 
 ## Play
 
-- Choose **Begin** to read and reassemble one line of Sonnet 17. Drag type from the tray to the line and drag placed words to reorder them. Restoring the original word order reveals **Set the whole sonnet**. Click it to enter the editor.
-- Choose **Level Select** to open either encounter directly.
-- In **The Whole Sonnet**, click to release the type early or wait for it to scatter. Drag words from the bank to a line. Use the arrows or scroll over the word bank to change pages. Press **H** for formal marks and **R** to read the composition.
-- Press **Ctrl/Cmd+Z** to undo and **Ctrl/Cmd+Shift+Z** or **Ctrl/Cmd+Y** to redo. In The Whole Sonnet, **S** saves, **L** loads, and **E** exports plain text to the Godot project’s user data folder. **Settings** toggles sound.
+1. Choose **Begin**. Read the line, then drag the eight words back into place. You can pick them up again to change their order. When the line is set, choose **Set the whole sonnet**.
+2. In **The Whole Sonnet**, wait for the words to scatter or click to release them. Drag words from the bank onto the page. Use the arrows or scroll over the bank for more words. Press **H** for poetic marks and **R** to read your arrangement.
+3. **Level Select** opens either puzzle directly. **Settings** toggles sound.
 
-## Design and testing
+In the full editor, **Ctrl/Cmd+Z** undoes a move. **Ctrl/Cmd+Shift+Z** or **Ctrl/Cmd+Y** redoes it. **S** saves, **L** loads, and **E** exports the poem as plain text to the game’s user data folder.
 
-- [Design notes](design/notes.md) and [how word placement works](design/notes.md#what-the-game-keeps-track-of)
-- [Validation results and known limits](tests/VALIDATION.md)
+To run locally, open `project.godot` in **Godot 4.7.2 stable**, let the assets import, and press **F5**.
 
-Syllable counts and rhyme families reflect the current editorial rules. Stress, historical rhymes, and possible turns are provisional. The opening puzzle, its link to the full sonnet, and the poem’s marks were checked in desktop Chrome. Touch controls still need a check on iPad.
+## A word is a unit of play
 
-## Credits and licenses
+In “The age to come,” the speaker imagines his future readers. Two lines later, his papers are “yellow’d with their age.” Move that second *age* into the middle of its line. The syllable count stays the same, but when you reach *rage* two lines later, you hear a different ending.
 
-- Game and research by Rachel Heleva.
-- Codex assisted with the menu and editor code, save loading, tests, and documentation. [Development record](design/notes.md#development-record)
-- William Shakespeare, Sonnet 17. The game uses a working modernized transcription of the public-domain poem. [Text and references](design/notes.md#references)
-- UnifrakturCook and EB Garamond are distributed under the SIL Open Font License. [UnifrakturCook license](assets/fonts/UnifrakturCook/OFL.txt) · [EB Garamond license](assets/fonts/EB_Garamond%2CUnifrakturCook/EB_Garamond/OFL.txt).
+Drawing on Simon Palfrey's account of poetic form and existing practices of sonnet pedagogy, I want to explore these relationships through puzzle design. In one of Anjali Kamat’s lessons, students put fourteen strips of verse back in order. I wanted to see what happens when the piece you can move is a word. My early word tray accepted any arrangement that filled ten syllable positions. Playing *Knotwords* made me reconsider a menu that asked players to choose between rhyme, meter, and the turn. My December plan opened with the couplet. I chose line 9 for the opening so the player could learn one move before setting the whole poem. [Letterpress prototype](https://github.com/hlywa/in-countless-shadows/commit/ff538dcf91b9ca417ace86c86cf04dd7e21085c4) · [Word tray experiment](https://github.com/hlywa/in-countless-shadows/commit/bee525258685e13d3d1ad675c501442cae48407c)
 
-## Build
+Each copy of *age* has its own ID. Each line stores those IDs in reading order. Dropping a word updates the order. Dropping it outside the page restores its previous place. The editor counts the syllables in each line and compares the last words of paired lines. Stress, historical rhymes, and possible turns are provisional readings. [October word-order commit](https://github.com/hlywa/in-countless-shadows/commit/402bd197ff78bcf71d5744b4ba82d975544d9fae) · [Word placement](scripts/sonnet_player.gd#L643) · [Poem rules](scripts/poem_data.gd#L234)
 
-The December 14 playthrough used [`b01b5d0`](https://github.com/hlywa/in-countless-shadows/commit/b01b5d09ae0fa9f5fa26ba0aea1d04f66af82307). The final course release, press kit, and trailer are pending.
+On a hand press, a compositor set letters and spaces into lines. Here the pieces are whole words set in EB Garamond. A word settles when you release it. The darker impression comes when you press **R** to read.
+
+## Contributions and testing
+
+Rachel Heleva, solo project. My main role was Gameplay Systems Programmer and my sub-role was User Experience. I also took responsibility for the web build. I chose the poem, the word pieces, and the one-line opening. I changed the placement prompt from “Try another arrangement” to “Try another word.” [One Line](scripts/movable_type_lab.gd) · [Placement prompt](scripts/sonnet_player.gd#L668)
+
+In Godot I rebuilt the eight-word line, checked that it counted ten syllables, and opened the full editor. In the browser I placed “And,” “The,” and “Such” on separate lines and checked that the sidebar counted three occupied lines and zero rhyme pairs. The December 14 build passed all five automated test suites. iPad touch and rotation still need a playthrough. [Tested game revision](https://github.com/hlywa/in-countless-shadows/commit/7c316947226939691c4010ec04af68a765926b86) · [Test results and limits](tests/VALIDATION.md)
+
+Codex explained the code, revised the menus and editor, wrote tests, and helped draft the documentation.
+
+## Credits
+
+The game uses a working modernized transcription of Shakespeare’s Sonnet 17. The typefaces are distributed under the SIL Open Font License. [UnifrakturCook license](assets/fonts/UnifrakturCook/OFL.txt) · [EB Garamond license](assets/fonts/EB_Garamond%2CUnifrakturCook/EB_Garamond/OFL.txt)
+
+First shown at a session of the Computational Poetry Reading Group at tiat. [Game Poems](https://luma.com/gamepoems)
+
+## References
+
+- Boluk, Stephanie, and Patrick LeMieux. *Metagaming: Playing, Competing, Spectating, Cheating, Trading, Making, and Breaking Videogames*. University of Minnesota Press, 2017, p. 9. [Publisher](https://www.upress.umn.edu/9780816687169/metagaming/)
+- Egan, Gabriel. “The Printing of the Shakespeare First Folio.” [Lecture](https://gabrielegan.com/publications/Egan2015c.htm)
+- Gage, Zach, and Jack Schlesinger. *Knotwords*. 2022. [Game and credits](https://www.playknotwords.com/presskit/)
+- Kamat, Anjali R. “Teaching History through Poetry.” *Love and Politics in the Sonnet*, Yale National Initiative, 2011. [Lesson 2](https://teachers.yale.edu/download/units/11_02_04.pdf#page=10)
+- Palfrey, Simon. *Shakespeare’s Possible Worlds*. Cambridge University Press, 2014, p. 18. Palfrey considers what a single word can do within a line, a quatrain, and a sonnet. [“Purposes”](https://www.cambridge.org/core/books/shakespeares-possible-worlds/purposes/11B4D27B78622F9813E87287CDE335DF)
+- Shakespeare, William. “Sonnet 17.” *Shakespeare’s Sonnets*. Folger Shakespeare Library. [Poem](https://www.folger.edu/explore/shakespeares-works/shakespeares-sonnets/read/17/)
+- Vendler, Helen. *The Art of Shakespeare’s Sonnets*. Belknap Press of Harvard University Press, 1997, pp. 4–5, 116–118. [Introduction](https://www.jstor.org/stable/j.ctvjnrtwc.4) · [Sonnet 17](https://www.jstor.org/stable/j.ctvjnrtwc.21)
