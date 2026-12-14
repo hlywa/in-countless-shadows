@@ -30,7 +30,7 @@ Rachel Heleva, solo project. My main role was Gameplay Systems Programmer and my
 
 In Godot I rebuilt the eight-word line, checked that it counted ten syllables, and opened the full editor. In the browser I placed “And,” “The,” and “Such” on separate lines and checked that the sidebar counted three occupied lines and zero rhyme pairs. The December 14 build passed all five automated test suites. iPad touch and rotation still need a playthrough. [Tested game revision](https://github.com/hlywa/in-countless-shadows/commit/7c316947226939691c4010ec04af68a765926b86) · [Test results and limits](tests/VALIDATION.md)
 
-I consulted Codex on how to organize the editor and handle word placement. It revised the menu and editor code and wrote tests.
+I consulted Codex about how to organize the editor and used its code suggestions and test cases for menu navigation and word placement.
 
 ## Credits
 
