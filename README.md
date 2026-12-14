@@ -32,7 +32,7 @@ On a hand press, a compositor set letters and spaces into lines. Here the pieces
 
 ### Game Design Reasoning — Mastered
 
-I wanted to see what a reader could learn about a sonnet by moving one word. My first tray accepted anything that filled ten syllable slots. Ten syllables told you the words fit. I was more interested in what happened when the same ten syllables could be read two ways. After playing *Knotwords*, I reconsidered opening with a menu of poetic concepts. I chose line 9 because I could ask the player to set eight words, then give them the whole poem and let them use that move again. In Godot I rebuilt the line, checked that it reached ten syllables, and placed “The” in the full editor. Codex helped with editor organization, word-placement code suggestions, test cases, and drafting these claims. The choice of poem, word pieces, and opening line was mine. [Early word tray](https://github.com/hlywa/in-countless-shadows/commit/bee525258685e13d3d1ad675c501442cae48407c) · [One-line opening](https://github.com/hlywa/in-countless-shadows/commit/b01b5d09ae0fa9f5fa26ba0aea1d04f66af82307)
+I wanted to see what a reader could learn about a sonnet by moving one word. My first tray accepted anything that filled ten syllable slots. Ten syllables told you the words fit. I was more interested in what happened when the same ten syllables could be read two ways. After playing *Knotwords*, I reconsidered opening with a menu of poetic concepts. I chose line 9 because I could ask the player to set eight words, then give them the whole poem and let them use that move again. In Godot I rebuilt the line, checked that it reached ten syllables, and placed “The” in the full editor. I consulted Codex about the editor and used its suggestions for word placement and test cases. The choice of poem, word pieces, and opening line was mine. [Early word tray](https://github.com/hlywa/in-countless-shadows/commit/bee525258685e13d3d1ad675c501442cae48407c) · [One-line opening](https://github.com/hlywa/in-countless-shadows/commit/b01b5d09ae0fa9f5fa26ba0aea1d04f66af82307)
 
 ### Game Systems — Developed
 
@@ -52,7 +52,7 @@ Moving a tile changes both its position in the composition and what the poem rul
 
 ### Design Context — Developed
 
-Anjali Kamat’s sonnet lesson has students put fourteen strips of verse back in order. I chose a smaller piece for my game so players could change a line from within it. Setting the opening line and then placing a word in the full editor let me check that the same action works at both scales. The choice to use Shakespeare’s words as movable pieces was mine. Codex helped with word-placement code suggestions and with drafting this documentation. [Design notes](#a-word-is-a-unit-of-play) · [Kamat’s lesson](https://teachers.yale.edu/download/units/11_02_04.pdf#page=5) · [Opening puzzle](scripts/movable_type_lab.gd)
+Anjali Kamat’s sonnet lesson has students put fourteen strips of verse back in order. I chose a smaller piece for my game so players could change a line from within it. Setting the opening line and then placing a word in the full editor let me check that the same action works at both scales. The choice to use Shakespeare’s words as movable pieces was mine. I used Codex suggestions for word placement. [Design notes](#a-word-is-a-unit-of-play) · [Kamat’s lesson](https://teachers.yale.edu/download/units/11_02_04.pdf#page=5) · [Opening puzzle](scripts/movable_type_lab.gd)
 
 ## Credits
 
