@@ -1,31 +1,27 @@
 extends Control
-const REVEAL_DURATION := 3.1
-var elapsed := 0.0
-var ink_material: ShaderMaterial
 
-@onready var title_label: Label = $Title
+const STAMP_DURATION := 0.16
+const PAUSE_BETWEEN_WORDS := 0.29
+
 @onready var menu_buttons: Array[Button] = [$StartButton, $LevelSelectButton, $SettingsButton]
 
 func _ready() -> void:
-	ink_material = ShaderMaterial.new()
-	ink_material.shader = preload("res://assets/title_ink.gdshader")
-	title_label.material = ink_material
-	ink_material.set_shader_parameter("progress",0.0)
-	ink_material.set_shader_parameter("glyph_count",float(maxi(1,title_label.text.length())))
 	for button in menu_buttons:
 		button.modulate.a = 0.0
 		button.disabled = true
 
-func _process(delta: float) -> void:
-	elapsed += delta
-	var t := clampf(elapsed / REVEAL_DURATION,0.0,1.0)
-	ink_material.set_shader_parameter("progress", t)
-	var opacity := smoothstep(1.35, 2.05, elapsed)
+	var stamps := create_tween()
+	for word: Label in $Title.get_children():
+		word.modulate.a = 0.0
+		stamps.tween_property(word, "modulate:a", 1.0, 0.0)
+		stamps.tween_property(word, "scale:y", 1.0, STAMP_DURATION).from(1.08)
+		stamps.tween_interval(PAUSE_BETWEEN_WORDS)
+	stamps.tween_callback(_show_menu)
+
+func _show_menu() -> void:
 	for button in menu_buttons:
-		button.modulate.a = opacity
-		button.disabled = opacity == 0.0
-	if elapsed >= REVEAL_DURATION:
-		set_process(false)
+		button.disabled = false
+		create_tween().tween_property(button, "modulate:a", 1.0, 0.7)
 
 func _on_begin_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/movable_type_lab.tscn")

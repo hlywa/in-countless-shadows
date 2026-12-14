@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://gy80785kokyc"]
 
 [ext_resource type="Script" uid="uid://cncr3lb6ful5j" path="res://scripts/sonnet_player.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/paper_sound.tscn" id="2_sound"]
 
 [node name="SonnetPlayer" type="Control" unique_id=133461297]
 layout_mode = 3
@@ -10,3 +11,5 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+
+[node name="PaperSound" parent="." instance=ExtResource("2_sound")]

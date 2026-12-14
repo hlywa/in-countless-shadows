@@ -25,8 +25,6 @@ var hover := -1
 var grab := Vector2.ZERO
 var mouse_at := Vector2.ZERO
 var show_help := true
-var rustle_voices: Array[AudioStreamPlayer] = []
-var rustle_voice_index := 0
 var intro_rustle_clock := 0.0
 var ink_time := 0.0
 var intro_elapsed := 0.0
@@ -45,6 +43,9 @@ var feedback_message := ""
 var feedback_color := INK
 var feedback_age := 0.0
 const SAVE_PATH := "user://composition.json"
+
+@onready var paper_sound: AudioStreamPlayer = $PaperSound
+@onready var paper_volume_db := paper_sound.volume_db
 
 # Include the tray page so undo returns the player to the same words.
 func _snapshot() -> Dictionary:
@@ -191,7 +192,7 @@ func _process(delta: float) -> void:
 			intro_rustle_clock += delta
 			if intro_rustle_clock >= 0.17:
 				intro_rustle_clock = 0.0
-				_paper_sound(0.035)
+				_play_paper_sound(-8.0)
 		queue_redraw()
 		if intro_elapsed >= intro_hold + intro_fly:
 			intro_active = false
@@ -213,7 +214,6 @@ func _ready() -> void:
 	_scatter()
 	if not intro_active:
 		_layout_composition()
-	_make_paper_audio()
 	queue_redraw()
 
 func _verse_font() -> Font:
@@ -578,7 +578,7 @@ func _gui_input(event: InputEvent) -> void:
 	if intro_active:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			intro_elapsed = maxf(intro_elapsed, intro_hold)
-			_paper_sound(0.065)
+			_play_paper_sound(-3.0)
 			queue_redraw()
 			accept_event()
 		return
@@ -625,7 +625,7 @@ func _gui_input(event: InputEvent) -> void:
 					if old_line >= 0:
 						_layout_composition()
 					show_help = false
-					_paper_sound(0.07)
+					_play_paper_sound(-2.0)
 					accept_event()
 					queue_redraw()
 					return
@@ -650,7 +650,7 @@ func _finish_drag(drop: Vector2) -> void:
 	redo_stack.clear()
 	if featured_line < 0:
 		_show_placement_feedback()
-	_paper_sound(0.09)
+	_play_paper_sound()
 	queue_redraw()
 
 func _show_placement_feedback() -> void:
@@ -687,42 +687,7 @@ func _ink_join(center: Vector2, ink_color: Color, strength: float) -> void:
 		draw_line(center+Vector2(dx,3),center+Vector2(dx,length),Color(ink_color,0.7*alpha),2.0,true)
 		draw_circle(center+Vector2(dx,length),2.5,Color(ink_color,0.7*alpha))
 
-func _make_paper_audio() -> void:
-	var sample_rate := 22050
-	var sample_count := 6200
-	var samples := PackedByteArray()
-	samples.resize(sample_count * 2)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1701701
-	var previous := 0.0
-	for n in range(sample_count):
-		var phase := float(n) / float(sample_count)
-		var envelope := pow(sin(phase * PI), 1.6)
-		var noise := rng.randf_range(-1.0, 1.0)
-		previous = lerpf(previous, noise, 0.075)
-		var grain := 0.74 + 0.26 * sin(phase * TAU * 13.0)
-		var value := int(clampf(previous * envelope * grain * 0.18, -1.0, 1.0) * 32767.0)
-		if value < 0:
-			value += 65536
-		samples[n * 2] = value & 255
-		samples[n * 2 + 1] = (value >> 8) & 255
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = sample_rate
-	wav.stereo = false
-	wav.data = samples
-	# Let paper sounds overlap when several words move at once.
-	for i in range(6):
-		var voice := AudioStreamPlayer.new()
-		voice.stream = wav
-		add_child(voice)
-		rustle_voices.append(voice)
-
-func _paper_sound(volume: float) -> void:
-	if rustle_voices.is_empty():
-		return
-	var voice: AudioStreamPlayer = rustle_voices[rustle_voice_index]
-	rustle_voice_index = (rustle_voice_index + 1) % rustle_voices.size()
-	voice.volume_db = linear_to_db(maxf(volume, 0.001))
-	voice.pitch_scale = randf_range(0.83, 1.06)
-	voice.play()
+func _play_paper_sound(offset_db := 0.0) -> void:
+	paper_sound.volume_db = paper_volume_db + offset_db
+	paper_sound.pitch_scale = randf_range(0.83, 1.06)
+	paper_sound.play()

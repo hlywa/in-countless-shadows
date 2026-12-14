@@ -26,6 +26,7 @@ If your executable is called `godot4`, substitute that name. The project current
 | Godot 4.7.2 on macOS | Rachel | Rebuilt all eight words of One Line. The count reached ten syllables and **Set the whole sonnet** opened the full poem. Placing “The” filled one line. |
 | Published browser game | Rachel | Placed “And,” “The,” and “Such” on three lines. The sidebar counted three occupied lines and zero connected rhyme pairs. |
 | Desktop Chrome at 1280 × 720 | Codex | Opened One Line from Level Select, rebuilt the line, and opened the full poem. The path worked in the local web export and on GitHub Pages. Some poetry marks and the back arrow appeared as boxes. |
+| Local Godot 4.7.2 build | Codex | Checked the title after each word appeared and opened One Line with Begin. Picking up and placing a word triggered the paper sound in both playable scenes. Captured audio from Godot’s mixer on both drops. Speaker volume still needs a listening check. |
 
 ## Automated checks
 

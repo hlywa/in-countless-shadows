@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/movable_type_lab.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/paper_sound.tscn" id="2_sound"]
 
 [node name="MovableTypeLab" type="Control"]
 layout_mode = 3
@@ -11,3 +12,5 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 featured_line = 8
+
+[node name="PaperSound" parent="." instance=ExtResource("2_sound")]

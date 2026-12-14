@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStreamWAV" path="res://assets/paper.wav" id="1_paper"]
+
+[node name="PaperSound" type="AudioStreamPlayer"]
+stream = ExtResource("1_paper")
+volume_db = -21.0
+max_polyphony = 6

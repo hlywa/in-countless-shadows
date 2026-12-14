@@ -51,10 +51,11 @@ func _run() -> void:
 		if current_scene == null or not current_scene.has_node(route[0]):
 			change_scene_to_file("res://main.tscn")
 			await scene_changed
-		var title := current_scene.get_node_or_null("TitleScreen")
-		if title != null:
-			title._process(3.1)
 		var button := current_scene.get_node_or_null(route[0]) as Button
+		if button != null and button.disabled:
+			var timeout := create_timer(3.1)
+			while button.disabled and timeout.time_left > 0.0:
+				await process_frame
 		if button == null or button.disabled:
 			push_error("Missing active button: " + route[0])
 			failures += 1

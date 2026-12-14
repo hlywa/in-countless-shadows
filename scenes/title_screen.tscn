@@ -7,6 +7,11 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_menu"]
 
+[sub_resource type="LabelSettings" id="TitleWords"]
+font = ExtResource("1_fgkus")
+font_size = 72
+font_color = Color(0.09019608, 0.078431375, 0.06666667, 1)
+
 [node name="TitleScreen" type="Control" unique_id=720421628]
 layout_mode = 3
 anchors_preset = 15
@@ -17,16 +22,25 @@ grow_vertical = 2
 theme = ExtResource("1_sa3yf")
 script = ExtResource("2_script")
 
-[node name="Title" type="Label" parent="." unique_id=219333738]
+[node name="Title" type="HBoxContainer" parent="." unique_id=219333738]
 layout_mode = 0
 offset_left = 208.0
 offset_top = 319.0
 offset_right = 1103.0
 offset_bottom = 415.0
-theme_override_colors/font_color = Color(0.09019608, 0.078431375, 0.06666667, 1)
-theme_override_fonts/font = ExtResource("1_fgkus")
-theme_override_font_sizes/font_size = 72
-text = "IN COUNTLESS SHADOWS"
+theme_override_constants/separation = 18
+
+[node name="In" type="Label" parent="Title"]
+text = "IN"
+label_settings = SubResource("TitleWords")
+
+[node name="Countless" type="Label" parent="Title"]
+text = "COUNTLESS"
+label_settings = SubResource("TitleWords")
+
+[node name="Shadows" type="Label" parent="Title"]
+text = "SHADOWS"
+label_settings = SubResource("TitleWords")
 
 [node name="StartButton" type="Button" parent="."]
 layout_mode = 0
