@@ -1,9 +1,9 @@
 # The Sonnet as System
 ## Computational Poetics, Crisis, and the Puzzle-Logic of Shakespeare's Form
 
-**Status:** Working research paper. The full existing writing sample is preserved separately in its original document; this Markdown file is a research-facing working outline and abstract, not a transcription or a replacement of that draft.
+Research outline for *In Countless Shadows*.
 
-## Working abstract (adapted from the existing writing sample; provisional)
+## Working abstract
 Shakespeare's sonnets bring rule-governed poetic structures into contact with interpretive openness. Taking Sonnet 17 as a case study, this project investigates what happens when meter, rhyme, rhetorical movement, and textual relationships are translated into playable computational constraints. Rather than assuming that the sonnet is a puzzle with a single solution, it asks which aspects of poetic form can be operationalized under explicit historical and editorial assumptions, what kinds of reasoning that interaction invites, and where formal feedback fails to settle literary meaning. *In Countless Shadows* functions as a research instrument as well as a playable artwork. Through iterative prototyping and documented observations of readers, the project examines whether computational manipulation changes the processes of literary interpretation, rather than presuming that it improves them.
 
 ## Research question
@@ -37,5 +37,4 @@ What happens to literary interpretation when poetic constraints are translated i
 4. Can the system expose tensions or contradictions not obvious from the initial close reading?
 5. How can findings be evaluated without treating puzzle scores as literary understanding?
 
-## Draft status and next writing work
-The uploaded writing sample titled *The Sonnet as System: Computational Poetics, Crisis, and the Puzzle-Logic of Shakespeare's Form* contains the existing full essay and should be treated as the earlier source draft. The separate *Sonnet As System: Revision Notes* provides additional proposed framing, not yet verified citations. Next: revise the introduction and contribution statement, substantiate the historical claims, and distinguish interpretive authority as a question from interpretive justice as a demonstrated outcome.
+The historical part of the project concerns who learned to read verse, how they learned, and who could challenge an interpretation. Whether moving words on a screen gives a present-day reader a different kind of authority remains an open question.

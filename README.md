@@ -23,7 +23,7 @@ Open `project.godot` in **Godot 4.7.2 stable**, wait for the assets to import, a
 
 ## Design and testing
 
-- [Design notes and technical walkthrough](design/notes.md)
+- [Design notes](design/notes.md) and [how word placement works](design/notes.md#what-the-game-keeps-track-of)
 - [Validation results and known limits](tests/VALIDATION.md)
 - [Movable Type Lab](MOVABLE_TYPE_LAB.md)
 - [Research outline](research/paper.md) and [bibliography](research/bibliography.md)
@@ -33,8 +33,10 @@ Syllable counts and rhyme families reflect the current editorial rules. Stress, 
 ## Credits and licenses
 
 - Game and research by Rachel Heleva.
-- Codex assisted with the menu and editor refactor, save loading, tests, and documentation. [Development contributions and playthrough evidence](design/notes.md#assistance-and-evidence)
+- Codex assisted with the menu and editor code, save loading, tests, and documentation. [Development record](design/notes.md#development-record)
 - William Shakespeare, Sonnet 17, public-domain text with a working modernized transcription. See the [bibliography](research/bibliography.md) for edition and interpretation references.
 - UnifrakturCook and EB Garamond are distributed under the SIL Open Font License. [UnifrakturCook license](assets/fonts/UnifrakturCook/OFL.txt) · [EB Garamond license](assets/fonts/EB_Garamond%2CUnifrakturCook/EB_Garamond/OFL.txt).
 
-The course release identifier, current press kit and trailer links, and student-authored competency claims remain pending. [ECS 179 project requirements](https://github.com/dr-jam/GameplayProgramming/blob/master/GameProject.md)
+## Build
+
+The December 14 playthrough used [`b01b5d0`](https://github.com/hlywa/in-countless-shadows/commit/b01b5d09ae0fa9f5fa26ba0aea1d04f66af82307). The final course release, press kit, and trailer are pending.

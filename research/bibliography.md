@@ -6,7 +6,13 @@
 - **Helen Vendler, *The Art of Shakespeare's Sonnets* (Harvard University Press, 1997).** Introduction, pp. 1–41; Sonnet 17, pp. 116–118. Vendler reads the poem's linguistic structures as a developing experience, including its two visions of future readers and the yellowed page.
 - **Stephen Booth, *An Essay on Shakespeare's Sonnets* (1969), and his edition of *Shakespeare's Sonnets* (1977).** An essential counterpoint to Vendler on overlapping structures and interpretive multiplicity.
 - **Katherine Duncan-Jones, ed., *Shakespeare's Sonnets* (Arden Shakespeare).** A textual and historical reference for decisions the game might otherwise make invisibly.
-- **Simon Palfrey, *Shakespeare's Possible Worlds*.** A theoretical conversation about literary possibility. The game needs to find something through play rather than simply put this argument on-screen.
+- **Simon Palfrey, *Shakespeare's Possible Worlds* (Cambridge University Press, 2014).** On p. 18 Palfrey considers the possibilities of a single word within a sonnet's line, quatrain, and poem. On p. 123 he considers the work a rhyme or a pause can do. [“Purposes”](https://www.cambridge.org/core/books/shakespeares-possible-worlds/purposes/11B4D27B78622F9813E87287CDE335DF) · [“Formactions”](https://www.cambridge.org/core/books/shakespeares-possible-worlds/formactions/0C4CEB82AA0D6424BCAA9522E8DCF340)
+
+## Teaching and printing the sonnet
+
+- **Anjali R. Kamat, “Teaching History through Poetry” (2011).** Students read lines from Sonnet 29 aloud, predict what the poem might say, and reconstruct it from fourteen line strips. [Lesson 2](https://teachers.yale.edu/download/units/11_02_04.pdf#page=10)
+- **University of St Andrews, “Sonnet challenge.”** Readers try removing individual words from a sonnet to see how much of its sense survives. [Teaching materials](https://www.st-andrews.ac.uk/english/research/impact/shakespeares-sonnets/)
+- **Gabriel Egan, “The Printing of the Shakespeare First Folio.”** An account of setting letters in a composing stick, assembling the pages in a frame, and printing from the locked type. [Lecture](https://gabrielegan.com/publications/Egan2015c.htm)
 
 ## Reading, performance, and media
 
