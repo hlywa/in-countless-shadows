@@ -25,8 +25,6 @@ Open `project.godot` in **Godot 4.7.2 stable**, wait for the assets to import, a
 
 - [Design notes](design/notes.md) and [how word placement works](design/notes.md#what-the-game-keeps-track-of)
 - [Validation results and known limits](tests/VALIDATION.md)
-- [Movable Type Lab](MOVABLE_TYPE_LAB.md)
-- [Research outline](research/paper.md) and [bibliography](research/bibliography.md)
 
 Syllable counts and rhyme families reflect the current editorial rules. Stress, historical rhymes, and possible turns are provisional. The opening puzzle and its link to the full sonnet were checked in desktop Chrome. Some poetry marks appear as boxes in the browser. Touch controls still need a check on iPad.
 
@@ -34,7 +32,7 @@ Syllable counts and rhyme families reflect the current editorial rules. Stress, 
 
 - Game and research by Rachel Heleva.
 - Codex assisted with the menu and editor code, save loading, tests, and documentation. [Development record](design/notes.md#development-record)
-- William Shakespeare, Sonnet 17, public-domain text with a working modernized transcription. See the [bibliography](research/bibliography.md) for edition and interpretation references.
+- William Shakespeare, Sonnet 17. The game uses a working modernized transcription of the public-domain poem. [Text and references](design/notes.md#references)
 - UnifrakturCook and EB Garamond are distributed under the SIL Open Font License. [UnifrakturCook license](assets/fonts/UnifrakturCook/OFL.txt) · [EB Garamond license](assets/fonts/EB_Garamond%2CUnifrakturCook/EB_Garamond/OFL.txt).
 
 ## Build
