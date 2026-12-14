@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/movable_type_lab.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/paper_sound.tscn" id="2_sound"]
+[ext_resource type="PackedScene" path="res://scenes/main_menu_button.tscn" id="3_menu"]
 
 [node name="MovableTypeLab" type="Control"]
 layout_mode = 3
@@ -14,3 +15,15 @@ script = ExtResource("1_script")
 featured_line = 8
 
 [node name="PaperSound" parent="." instance=ExtResource("2_sound")]
+
+[node name="MainMenu" parent="." instance=ExtResource("3_menu")]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -250.0
+offset_top = 20.0
+offset_right = -35.0
+offset_bottom = 68.0
+
+[connection signal="pressed" from="MainMenu" to="." method="_on_main_menu_pressed"]

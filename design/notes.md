@@ -36,7 +36,7 @@ Rachel edited the default placement message from “Try another arrangement” t
 
 Codex implemented the menu and editor refactor, fixed a save-loading error, extended the navigation and composition tests, and helped draft the documentation. A save with its version stored as text now leaves the current poem and its undo history intact. [Playable revision](https://github.com/hlywa/in-countless-shadows/commit/b01b5d09ae0fa9f5fa26ba0aea1d04f66af82307) · [Test results](../tests/VALIDATION.md)
 
-Codex saved the original paper rustle as a WAV and changed the title to print one word at a time.
+Codex saved the original paper rustle as a WAV and changed the title to print one word at a time. In the editor, Codex separated keyboard shortcuts from word dragging and added the Main menu button shared with One Line.
 
 ## References
 

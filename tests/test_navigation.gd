@@ -39,18 +39,19 @@ func _run() -> void:
 				push_error("Turn introduction no longer starts visible.")
 				failures += 1
 			instance.free()
+	change_scene_to_file("res://main.tscn")
+	await scene_changed
 	for route in [
 		["TitleScreen/LevelSelectButton", "res://scenes/level_select.tscn"],
 		["OneLine", "res://scenes/movable_type_lab.tscn"],
+		["MainMenu", "res://main.tscn"],
 		["TitleScreen/LevelSelectButton", "res://scenes/level_select.tscn"],
 		["WholeSonnet", "res://scenes/sonnet_player.tscn"],
+		["MainMenu", "res://main.tscn"],
 		["TitleScreen/LevelSelectButton", "res://scenes/level_select.tscn"],
 		["Back", "res://main.tscn"],
 		["TitleScreen/StartButton", "res://scenes/movable_type_lab.tscn"]
 	]:
-		if current_scene == null or not current_scene.has_node(route[0]):
-			change_scene_to_file("res://main.tscn")
-			await scene_changed
 		var button := current_scene.get_node_or_null(route[0]) as Button
 		if button != null and button.disabled:
 			var timeout := create_timer(3.1)

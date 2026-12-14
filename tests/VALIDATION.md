@@ -28,6 +28,8 @@ If your executable is called `godot4`, substitute that name. The project current
 | Desktop Chrome at 1280 × 720 | Codex | Opened One Line from Level Select, rebuilt the line, and opened the full poem. The path worked in the local web export and on GitHub Pages. Some poetry marks and the back arrow appeared as boxes. |
 | Local Godot 4.7.2 build | Codex | Checked the title after each word appeared and opened One Line with Begin. Picking up and placing a word triggered the paper sound in both playable scenes. Captured audio from Godot’s mixer on both drops. Speaker volume still needs a listening check. |
 
+In the local Chrome export, Codex placed “will” on line 1, saved it, moved it, and loaded the saved line. H showed the poetic marks and R opened the reading view. Tab and Enter returned to the title from The Whole Sonnet. A click returned to the title from One Line.
+
 ## Automated checks
 
 All five suites passed on a clean import in Godot 4.7.2. The Pages workflow uses Godot 4.7 stable and runs the suites before exporting the game.
@@ -39,4 +41,4 @@ All five suites passed on a clean import in Godot 4.7.2. The Pages workflow uses
 
 ## Remaining device checks
 
-Keyboard focus and activation, the sound toggle and audible playback, the layout at smaller window sizes, text export, browser refresh, and iPad Safari touch and rotation still need a manual check. The game uses Godot’s mouse emulation for touch.
+Keyboard navigation through the title and Level Select, the sound toggle and audible playback, the layout at smaller window sizes, exported file contents, browser refresh, and iPad Safari touch and rotation still need a manual check. The game uses Godot’s mouse emulation for touch.

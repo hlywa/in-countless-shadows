@@ -64,5 +64,15 @@ func _run() -> void:
 	separated[0] = ["life"]
 	separated[12] = ["child"]
 	check(poetry.reading_hypotheses(separated).size() < readings.size(),"Moving words changes readings")
+	player.intro_active = false
+	player.get_node("MainMenu").grab_focus()
+	var read_key := InputEventKey.new()
+	read_key.keycode = KEY_R
+	read_key.pressed = true
+	root.push_input(read_key, true)
+	check(player.reading_view, "R must open the poem when Main menu has keyboard focus")
+	read_key.echo = true
+	root.push_input(read_key, true)
+	check(player.reading_view, "Holding R must leave the poem open")
 	print("Composition regression: PASS" if failures == 0 else "Composition regression: %d failures" % failures)
 	quit(0 if failures == 0 else 1)

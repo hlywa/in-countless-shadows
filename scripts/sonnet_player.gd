@@ -206,6 +206,7 @@ func _process(delta: float) -> void:
 func _ready() -> void:
 	gothic = load("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf") if ResourceLoader.exists("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf") else ThemeDB.fallback_font
 	body_font = _verse_font()
+	$MainMenu.add_theme_font_override("font", body_font)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	grab_focus()
@@ -414,7 +415,6 @@ func _draw() -> void:
 	draw_set_transform(_offset(), 0.0, Vector2(_scale(),_scale()))
 	_page()
 	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
-	PuzzleNavigation.draw_menu(self, body_font)
 
 func _write(t: String, at: Vector2, font_size: int, color: Color, use_gothic := false) -> void:
 	draw_string(gothic if use_gothic else body_font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
@@ -533,50 +533,44 @@ func _draw_piece(i: int) -> void:
 				_ink_outline(target,INK)
 				_ink_join(Vector2(target.end.x+5,target.get_center().y),INK,1.0 - distance / 55.0)
 
-func _gui_input(event: InputEvent) -> void:
-	if featured_line < 0 and PuzzleNavigation.is_menu_press(event):
-		PuzzleNavigation.return_to_menu(self)
-		accept_event()
+func _on_main_menu_pressed() -> void:
+	PuzzleNavigation.return_to_menu(self)
+
+func _shortcut_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if not intro_active and dragging < 0 and event is InputEventKey and event.pressed and not event.echo:
-		if featured_line < 0 and event.keycode == KEY_H:
-			show_detail = not show_detail
-			queue_redraw()
-			accept_event()
-			return
-		if featured_line < 0 and event.keycode == KEY_R:
-			reading_view = not reading_view
-			queue_redraw()
-			accept_event()
-			return
-		if featured_line < 0 and event.keycode == KEY_S and not event.is_command_or_control_pressed():
-			_save_composition()
-			queue_redraw()
-			accept_event()
-			return
-		if featured_line < 0 and event.keycode == KEY_L:
-			_load_composition()
-			queue_redraw()
-			accept_event()
-			return
-		if featured_line < 0 and event.keycode == KEY_E:
-			_export_text()
-			queue_redraw()
-			accept_event()
-			return
-		if event.is_command_or_control_pressed() and event.keycode == KEY_Z:
+	if intro_active or dragging >= 0:
+		return
+
+	var command: bool = event.is_command_or_control_pressed()
+	var whole_sonnet := featured_line < 0
+	match event.keycode:
+		KEY_Z when command:
 			if event.shift_pressed:
 				_redo()
 			else:
 				_undo()
-			accept_event()
-			return
-		if event.is_command_or_control_pressed() and event.keycode == KEY_Y:
+		KEY_Y when command:
 			_redo()
-			accept_event()
+		KEY_H when whole_sonnet:
+			show_detail = not show_detail
+			queue_redraw()
+		KEY_R when whole_sonnet:
+			reading_view = not reading_view
+			queue_redraw()
+		KEY_S when whole_sonnet and not command:
+			_save_composition()
+		KEY_L when whole_sonnet:
+			_load_composition()
+		KEY_E when whole_sonnet:
+			_export_text()
+		_:
 			return
+	get_viewport().set_input_as_handled()
+
+func _gui_input(event: InputEvent) -> void:
 	if intro_active:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if PuzzleNavigation.is_primary_press(event):
 			intro_elapsed = maxf(intro_elapsed, intro_hold)
 			_play_paper_sound(-3.0)
 			queue_redraw()
@@ -589,49 +583,56 @@ func _gui_input(event: InputEvent) -> void:
 		if dragging >= 0:
 			pieces[dragging]["pos"] = mouse_at - grab
 		else:
-			hover = -1
-			for i in range(pieces.size()-1,-1,-1):
-				if _visible_piece(i) and _rect(i).grow(4).has_point(mouse_at):
-					hover = i
-					break
+			hover = _word_at(mouse_at)
 		queue_redraw()
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_WHEEL_DOWN and PILE.has_point(_local_point(event.position)):
-		tray_page = mini(tray_page + 1, int((tray_indices.size() - 1) / TRAY_PAGE_SIZE))
+		return
+	if not event is InputEventMouseButton:
+		return
+
+	var point := _local_point(event.position)
+	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and PILE.has_point(point):
+		var direction := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
+		var last_page := int((tray_indices.size() - 1) / TRAY_PAGE_SIZE)
+		tray_page = clampi(tray_page + direction, 0, last_page)
 		queue_redraw()
 		accept_event()
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_WHEEL_UP and PILE.has_point(_local_point(event.position)):
-		tray_page = maxi(0, tray_page - 1)
-		queue_redraw()
-		accept_event()
+	if event.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		var p := _local_point(event.position)
-		if event.pressed:
-			if featured_line < 0 and Rect2(900,517,275,40).has_point(p):
-				tray_page = (tray_page + 1) % int(ceil(float(tray_indices.size()) / float(TRAY_PAGE_SIZE)))
-				queue_redraw()
-				accept_event()
-				return
-			for i in range(pieces.size()-1,-1,-1):
-				if _visible_piece(i) and _rect(i).grow(4).has_point(p):
-					var old_line := composition.find_line(i)
-					drag_snapshot = _snapshot()
-					mouse_at = p
-					composition.remove_word(i)
-					dragging = i
-					hover = i
-					grab = p - Vector2(pieces[i]["pos"])
-					if old_line >= 0:
-						_layout_composition()
-					show_help = false
-					_play_paper_sound(-2.0)
-					accept_event()
-					queue_redraw()
-					return
-		elif dragging >= 0:
-			_finish_drag(p)
+	if not event.pressed:
+		if dragging >= 0:
+			_finish_drag(point)
 			accept_event()
+		return
+	if featured_line < 0 and Rect2(900, 517, 275, 40).has_point(point):
+		tray_page = (tray_page + 1) % ceili(float(tray_indices.size()) / TRAY_PAGE_SIZE)
+		queue_redraw()
+		accept_event()
+		return
+	var id := _word_at(point)
+	if id >= 0:
+		_start_drag(id, point)
+		accept_event()
+
+func _word_at(point: Vector2) -> int:
+	for id in range(pieces.size() - 1, -1, -1):
+		if _visible_piece(id) and _rect(id).grow(4).has_point(point):
+			return id
+	return -1
+
+func _start_drag(id: int, point: Vector2) -> void:
+	var old_line := composition.find_line(id)
+	drag_snapshot = _snapshot()
+	mouse_at = point
+	composition.remove_word(id)
+	dragging = id
+	hover = id
+	grab = point - Vector2(pieces[id]["pos"])
+	if old_line >= 0:
+		_layout_composition()
+	show_help = false
+	_play_paper_sound(-2.0)
+	queue_redraw()
 
 func _finish_drag(drop: Vector2) -> void:
 	var id := dragging

@@ -73,7 +73,6 @@ func _page() -> void:
 	_write("In Countless Shadows", Vector2(105, 62), 29, TITLE_INK, true)
 	draw_line(Vector2(105, 87), Vector2(1175, 87), Color(INK, 0.30), 1)
 	draw_line(Vector2(105, 91), Vector2(1175, 91), Color(INK, 0.16), 1)
-	PuzzleNavigation.draw_menu(self, body_font)
 	_center("SONNET XVII", 151, 18)
 	var line: Dictionary = {}
 	if intro_active:
@@ -152,10 +151,6 @@ func _gui_input(event: InputEvent) -> void:
 		var point := _local_point(event.position)
 		if not intro_active and _line_is_complete() and EDITOR_LINK.has_point(point):
 			get_tree().change_scene_to_file("res://scenes/sonnet_player.tscn")
-			accept_event()
-			return
-		if PuzzleNavigation.MENU_RECT.has_point(point):
-			PuzzleNavigation.return_to_menu(self)
 			accept_event()
 			return
 		feedback_message = ""
