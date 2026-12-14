@@ -2,7 +2,7 @@
 
 I am interested in sonnets as engines of possibility. In the same way that a deckbuilder derives its possibility space from the relationships between individual cards, a sonnet derives its possibilities from the relationships between individual words, rhythmic patterns, rhyme, and rhetorical structure.
 
-In the first puzzle, the player rebuilds one line of Shakespeare’s Sonnet 17. In the full poem, the same words can move between lines. Moving a word changes what the player hears when they read the poem back. [Play in the browser](https://hlywa.github.io/in-countless-shadows/)
+In the first puzzle, the player rebuilds one line of Shakespeare’s Sonnet 17. In the full poem, the same words can move between lines. Moving a word changes what the player hears when they read the poem back. [Play in the browser](https://hlywa.github.io/in-countless-shadows/) · [Press kit](#press-kit)
 
 ## Play
 
@@ -30,13 +30,21 @@ Rachel Heleva, solo project. My main role was Gameplay Systems Programmer and my
 
 In Godot I rebuilt the eight-word line, checked that it counted ten syllables, and opened the full editor. In the browser I placed “And,” “The,” and “Such” on separate lines and checked that the sidebar counted three occupied lines and zero rhyme pairs. The December 14 build passed all five automated test suites. iPad touch and rotation still need a playthrough. [Tested game revision](https://github.com/hlywa/in-countless-shadows/commit/7c316947226939691c4010ec04af68a765926b86) · [Test results and limits](tests/VALIDATION.md)
 
-Codex explained the code, revised the menus and editor, wrote tests, and helped draft the documentation.
+I consulted Codex on how to organize the editor and handle word placement. It revised the menu and editor code and wrote tests.
 
 ## Credits
 
 The game uses a working modernized transcription of Shakespeare’s Sonnet 17. The typefaces are distributed under the SIL Open Font License. [UnifrakturCook license](assets/fonts/UnifrakturCook/OFL.txt) · [EB Garamond license](assets/fonts/EB_Garamond%2CUnifrakturCook/EB_Garamond/OFL.txt)
 
 First shown at a session of the Computational Poetry Reading Group at tiat. [Game Poems](https://luma.com/gamepoems)
+
+## Press kit
+
+*In Countless Shadows* is a game by Rachel Heleva about what a word can do in a sonnet. Players set one line of Shakespeare’s Sonnet 17 in type, then rearrange all fourteen. Moving *age* to the middle of its line keeps all ten syllables and changes where you hear its rhyme with *rage*.
+
+| One Line | The Whole Sonnet |
+| --- | --- |
+| [![Five words set on the line, with seven of ten syllables filled.](press/one-line.png)](press/one-line.png) | [![Eight lines set in the editor, with four rhyme pairs connected.](press/whole-sonnet.png)](press/whole-sonnet.png) |
 
 ## References
 
