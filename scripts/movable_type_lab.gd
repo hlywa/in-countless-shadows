@@ -1,12 +1,11 @@
 extends "res://scripts/sonnet_player.gd"
-## The Sonnet Player's word bank and composition, focused on one verse.
 
 const PROOF_PAPER := Color("#f2eee3")
 const TITLE_INK := Color("#171411")
 const EDITOR_LINK := Rect2(495, 589, 290, 52)
 const VERSE_STAGE := Rect2(120, 243, 1040, 124)
 const TYPE_TRAY := Rect2(90, 432, 1100, 116)
-const WORD_GAP := 26.0
+const TRAY_WORD_GAP := 26.0
 const PAUSE_SIZE := 21
 const STRESS_SIZE := 19
 const IMPRESSION_DURATION := 0.30
@@ -19,28 +18,25 @@ var impression_age := 0.0
 func _ready() -> void:
 	tile_font_size = 34
 	tile_height = 63.0
-	super._ready()
-	mouse_exited.connect(queue_redraw)
-	var width := 0.0
-	for id in tray_indices:
-		width += float(pieces[id]["width"])
-	verse_left = (1280.0 - width - 4.0 * (tray_indices.size() - 1)) / 2.0
 	intro_hold = 2.8
 	intro_fly = 1.3
+	super._ready()
 	intro_active = true
-	_center_original_line()
-	var bank_width := width + WORD_GAP * (tray_indices.size() - 1)
-	var x := (1280.0 - bank_width) / 2.0
-	for id in tray_indices:
-		pieces[id]["tray_pos"] = Vector2(x, TYPE_TRAY.get_center().y - tile_height / 2.0)
-		x += float(pieces[id]["width"]) + WORD_GAP
-	_layout_composition()
+	mouse_exited.connect(queue_redraw)
 
-func _center_original_line() -> void:
-	var x := verse_left
+func _layout_word_bank() -> void:
+	var word_widths := 0.0
 	for piece in pieces:
-		piece["original_pos"] = Vector2(x, _line_top(featured_line))
-		x += float(piece["width"]) + 4.0
+		word_widths += float(piece["width"])
+	var gaps := pieces.size() - 1
+	verse_left = VERSE_STAGE.get_center().x - (word_widths + gaps * LINE_WORD_GAP) / 2.0
+	var tray_width := word_widths + gaps * TRAY_WORD_GAP
+	var x := TYPE_TRAY.get_center().x - tray_width / 2.0
+	var y := TYPE_TRAY.get_center().y - tile_height / 2.0
+	for id in tray_indices:
+		pieces[id]["tray_pos"] = Vector2(x, y)
+		pieces[id]["tray_page"] = 0
+		x += float(pieces[id]["width"]) + TRAY_WORD_GAP
 
 func _line_is_complete() -> bool:
 	var ids: Array = composition.lines[featured_line]
@@ -80,7 +76,7 @@ func _page() -> void:
 			_center("Read the line", 211, 34)
 	else:
 		var complete := _line_is_complete()
-		line = _analyze_composition(false)["lines"][featured_line]
+		line = PoemData.line_report(composition.lines[featured_line], pieces)
 		_center("The line is set" if complete else "Drag the words up to rebuild the line", 211, 34)
 		draw_rect(VERSE_STAGE, Color(INK, 0.035))
 		if line["has_words"]:

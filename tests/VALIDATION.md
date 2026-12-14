@@ -30,6 +30,8 @@ If your executable is called `godot4`, substitute that name. The project current
 
 In the local Chrome export, Codex placed “will” on line 1, saved it, moved it, and loaded the saved line. H showed the poetic marks and R opened the reading view. Tab and Enter returned to the title from The Whole Sonnet. A click returned to the title from One Line.
 
+Codex rebuilt the eight-word line in Chrome with the new tray layout. “So should my papers, yellow’d” showed seven syllables, with a pause at the comma. The completed line showed ten syllables. **Set the whole sonnet** opened the full editor, where “will” appeared on line 1 in reading view.
+
 ## Automated checks
 
 All five suites passed on a clean import in Godot 4.7.2. The Pages workflow uses Godot 4.7 stable and runs the suites before exporting the game.

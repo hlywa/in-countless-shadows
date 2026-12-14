@@ -213,6 +213,24 @@ static func turn_evidence(previous_words: Array[String], current_words: Array[St
 		return {"possible":true,"reason":"discourse marker, interpretation required"}
 	return {"possible":false,"reason":""}
 
+static func line_report(ids: Array, pieces: Array[Dictionary]) -> Dictionary:
+	var words: Array[String] = []
+	var syllables := 0
+	var internal_pauses: Array[int] = []
+	for index in range(ids.size()):
+		var piece: Dictionary = pieces[ids[index]]
+		var word: String = piece["word"]
+		words.append(word)
+		syllables += int(piece["syllables"])
+		if index < ids.size() - 1 and word.right(1) in [",", ";", ":", "?", "!"]:
+			internal_pauses.append(index)
+	var ending := "" if words.is_empty() else words[-1]
+	return {
+		"ids": ids, "words": words, "syllables": syllables, "has_words": not ids.is_empty(),
+		"ending": ending, "end_stopped": ending.right(1) in [".", "?", "!", ";", ":"],
+		"internal_pauses": internal_pauses
+	}
+
 static func composition_report(line_ids: Array, pieces: Array[Dictionary]) -> Dictionary:
 	var lines: Array[Dictionary] = []
 	var used := 0
@@ -223,35 +241,23 @@ static func composition_report(line_ids: Array, pieces: Array[Dictionary]) -> Di
 	var arranged_words: Array = []
 	for n in range(line_ids.size()):
 		var ids: Array = line_ids[n]
-		var count := 0
-		var words: Array[String] = []
-		for id in ids:
-			count += int(pieces[id]["syllables"])
-			var word := str(pieces[id]["word"])
-			words.append(word)
-			var key := echo_key(word)
+		var line := line_report(ids, pieces)
+		var words: Array[String] = line["words"]
+		lines.append(line)
+		arranged_words.append(words)
+		for i in range(ids.size()):
+			var key := echo_key(words[i])
 			if not echoes.has(key):
 				echoes[key] = []
-			echoes[key].append(id)
+			echoes[key].append(ids[i])
 		used += ids.size()
 		if not ids.is_empty():
 			filled += 1
 			var turn: Dictionary = turn_evidence([],words,n)
 			if bool(turn["possible"]):
 				turns.append(n)
-		if count == 10:
+		if line["syllables"] == 10:
 			ten += 1
-		var ending := words[words.size()-1] if not words.is_empty() else ""
-		var end_stopped := ending.ends_with(".") or ending.ends_with("?") or ending.ends_with("!") or ending.ends_with(";") or ending.ends_with(":")
-		var internal_pauses: Array[int] = []
-		for k in range(maxi(0,words.size()-1)):
-			var w: String = words[k]
-			if w.ends_with(",") or w.ends_with(";") or w.ends_with(":") or w.ends_with("?") or w.ends_with("!"):
-				internal_pauses.append(k)
-		arranged_words.append(words)
-		lines.append({"ids":ids,"syllables":count,
-			"ending":ending,"end_stopped":end_stopped,"internal_pauses":internal_pauses,
-			"has_words":not ids.is_empty()})
 	var pairs: Array[Dictionary] = []
 	var matched := 0
 	var tentative_rhymes := 0

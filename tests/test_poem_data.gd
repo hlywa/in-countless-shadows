@@ -13,6 +13,13 @@ func _initialize() -> void:
 	_check(poem.syllable_count("poet's") == 2, "poet's is two syllables")
 	_check(poem.syllable_count("stretchèd") == 2, "stretchèd preserves two syllables")
 	_check(poem.syllable_count("believe") == 2, "believe has two syllables")
+	var pieces: Array[Dictionary] = [{"word": "age,", "syllables": 1}, {"word": "papers,", "syllables": 2}]
+	var line := PoemData.line_report([1, 0], pieces)
+	_check(line["syllables"] == 3 and line["words"] == ["papers,", "age,"], "Read a partial line in placed order")
+	_check(line["internal_pauses"] == [0] and line["ending"] == "age,", "Only the internal comma marks a pause")
+	_check(not line["end_stopped"], "A final comma leaves the line open")
+	var empty_line := PoemData.line_report([], pieces)
+	_check(not empty_line["has_words"] and empty_line["syllables"] == 0 and empty_line["ending"] == "", "Report an empty line")
 	_check(poem.rhyme_evidence("eyes","lies;") == "supported", "eyes / lies rhyme")
 	_check(poem.rhyme_evidence("high","eyes") == "supported", "high / eyes share rime")
 	_check(poem.rhyme_evidence("come,","tomb") == "possible", "original A pair is editorial")

@@ -14,6 +14,7 @@ const VOLTA_LINE := 12 # Zero-based: "But were some child..." is line 13.
 const TRAY_ROWS := 7
 const TRAY_COLS := 2
 const TRAY_PAGE_SIZE := TRAY_ROWS * TRAY_COLS
+const LINE_WORD_GAP := 4.0
 @export_range(-1, 13) var featured_line := -1
 var tile_font_size := 20
 var tile_height := 39.0
@@ -82,7 +83,7 @@ func _stage_rect() -> Rect2:
 func _line_width_fits(ids: Array) -> bool:
 	var x := _line_left()
 	for id in ids:
-		x += float(pieces[int(id)]["width"]) + 4.0
+		x += float(pieces[int(id)]["width"]) + LINE_WORD_GAP
 	return x <= _stage_rect().end.x - 10.0
 
 func _line_top(line_number: int) -> float:
@@ -99,7 +100,7 @@ func _layout_composition() -> void:
 		for id in composition.lines[line_number]:
 			pieces[id]["raised"] = true
 			pieces[id]["pos"] = Vector2(x, _line_top(line_number))
-			x += float(pieces[id]["width"]) + 4.0
+			x += float(pieces[id]["width"]) + LINE_WORD_GAP
 
 # The held word has already been lifted from the composition.
 func _insertion_index(line_number: int, drop_x: float) -> int:
@@ -109,7 +110,7 @@ func _insertion_index(line_number: int, drop_x: float) -> int:
 		var width: float = pieces[line[index]]["width"]
 		if drop_x < x + width * 0.5:
 			return index
-		x += width + 4.0
+		x += width + LINE_WORD_GAP
 	return line.size()
 
 func _insert_piece(id: int, line_number: int, index: int) -> bool:
@@ -196,8 +197,6 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		if intro_elapsed >= intro_hold + intro_fly:
 			intro_active = false
-			for i in range(pieces.size()):
-				pieces[i]["pos"] = pieces[i]["tray_pos"]
 			queue_redraw()
 	elif dragging >= 0:
 		ink_time += delta
@@ -212,32 +211,29 @@ func _ready() -> void:
 	grab_focus()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	intro_active = featured_line < 0
-	_scatter()
-	if not intro_active:
-		_layout_composition()
+	_make_words()
+	_layout_word_bank()
+	_layout_opening_lines()
+	_layout_composition()
 	queue_redraw()
 
 func _verse_font() -> Font:
 	return load("res://assets/fonts/EB_Garamond/EBGaramond-VariableFont_wght.ttf") if ResourceLoader.exists("res://assets/fonts/EB_Garamond/EBGaramond-VariableFont_wght.ttf") else gothic
 
-func _scatter() -> void:
+func _make_words() -> void:
 	pieces.clear()
 	tray_indices.clear()
 	for line_number in range(PoemData.SONNET_LINES.size()):
-		var words: PackedStringArray = PoemData.SONNET_LINES[line_number].split(" ", false)
 		if featured_line >= 0 and line_number != featured_line:
 			continue
-		var x := _line_left()
-		var y := _line_top(line_number)
+		var words: PackedStringArray = PoemData.SONNET_LINES[line_number].split(" ", false)
 		for word_index in range(words.size()):
 			var word: String = words[word_index]
 			var width := maxf(29.0, body_font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, tile_font_size).x + 8.0)
-			var original_pos := Vector2(x, y)
-			pieces.append({"word":word, "pos":original_pos, "original_pos":original_pos,
-				"tray_pos":Vector2.ZERO, "width":width, "raised":false,
+			pieces.append({"word":word, "width":width,
 				"line":line_number, "word_index":word_index,
 				"syllables":PoemData.syllable_count(word)})
-			x += width + 4.0
+	composition = CompositionState.new(pieces.size())
 	# Use the same word order in the bank each time the scene opens.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 17017
@@ -248,6 +244,8 @@ func _scatter() -> void:
 		var old := tray_indices[i]
 		tray_indices[i] = tray_indices[j]
 		tray_indices[j] = old
+
+func _layout_word_bank() -> void:
 	for order in range(tray_indices.size()):
 		var id := tray_indices[order]
 		var slot := order % TRAY_PAGE_SIZE
@@ -257,7 +255,14 @@ func _scatter() -> void:
 		var ty := PILE.position.y + 28.0 + float(row_index) * 54.0
 		pieces[id]["tray_pos"] = Vector2(tx, ty)
 		pieces[id]["tray_page"] = int(order / TRAY_PAGE_SIZE)
-	composition = CompositionState.new(pieces.size())
+
+func _layout_opening_lines() -> void:
+	var x := 0.0
+	for piece in pieces:
+		if piece["word_index"] == 0:
+			x = _line_left()
+		piece["original_pos"] = Vector2(x, _line_top(piece["line"]))
+		x += float(piece["width"]) + LINE_WORD_GAP
 
 func _visible_piece(i: int) -> bool:
 	if intro_active:
@@ -474,7 +479,7 @@ func _drop_target(p: Vector2, id: int) -> Dictionary:
 		return {"valid":false,"reason":"This line has no room. Try a shorter arrangement or another line."}
 	var x := _line_left()
 	for i in range(index):
-		x += float(pieces[int(candidate[i])]["width"]) + 4.0
+		x += float(pieces[int(candidate[i])]["width"]) + LINE_WORD_GAP
 	return {"valid":true,"line":line_number,"index":index,"x":x}
 
 func _draw_drop_preview() -> void:
@@ -493,10 +498,7 @@ func _draw_reading_view(model: Dictionary) -> void:
 	draw_rect(Rect2(93,92,1095,610),Color(INK,0.25),false,1.0)
 	_write("YOUR SONNET  ·  R TO RETURN",Vector2(124,126),20,INK)
 	for n in range(14):
-		var ids: Array = model["lines"][n]["ids"]
-		var words: PackedStringArray = []
-		for id in ids:
-			words.append(str(pieces[int(id)]["word"]))
+		var words: Array[String] = model["lines"][n]["words"]
 		_write_fitted("%2d   %s" % [n+1," ".join(words)],Vector2(126,162+n*30),17,INK,990.0)
 	_write("FORM: %d / 14 TEN-SYLLABLE LINES  ·  %d / 7 RHYME PAIRS" % [int(model["ten"]),int(model["rhymes"])],Vector2(125,613),14,COPPER)
 	var interpretation := "No reading is prescribed. Consider what the arrangement makes possible."
