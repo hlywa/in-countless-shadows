@@ -183,11 +183,11 @@ static func reading_hypotheses(lines: Array) -> Array[String]:
 	for n in range(normalized_lines.size()):
 		var words: Array = normalized_lines[n]
 		if "life" in words and "tomb" in words:
-			readings.append("Line %d: life shares a line with the tomb — shelter or confinement?" % (n+1))
+			readings.append("Which comes first in line %d, 'life' or 'tomb'? Try reversing them." % (n+1))
 		if "truth" in words and "lies" in words:
-			readings.append("Line %d: truth and lies confront one another." % (n+1))
+			readings.append("On line %d, does 'lies' sound like a noun or a verb?" % (n+1))
 		if "child" in words and "rhyme" in words:
-			readings.append("Line %d: inheritance and poetry occupy the same breath." % (n+1))
+			readings.append("Read line %d aloud. Where do you pause between 'child' and 'rhyme'?" % (n+1))
 	if normalized_lines.size() == 14:
 		var opening: Array = []
 		for n in range(4):
@@ -196,16 +196,16 @@ static func reading_hypotheses(lines: Array) -> Array[String]:
 		for n in range(12,14):
 			closing.append_array(normalized_lines[n])
 		if "tomb" in opening and "life" in closing:
-			readings.append("The couplet answers the opening tomb with life — does it resolve the loss?")
+			readings.append("What if you moved 'life' to the opening lines and saved 'tomb' for the end?")
 		if "lies" in opening and "truth" in closing:
-			readings.append("Truth arrives after the accusation of lies — who has authority?")
+			readings.append("Who speaks of 'lies' in the opening lines? Who speaks of 'truth' at the end?")
 		if "child" in closing and "rhyme" in closing:
-			readings.append("The couplet holds child and rhyme together as rival forms of survival.")
+			readings.append("How could someone live on in a child? In a rhyme?")
 		var earlier: Array = []
 		for n in range(12):
 			earlier.append_array(normalized_lines[n])
 		if "time" in earlier and "time" in closing:
-			readings.append("Time returns in the couplet, altered by its position.")
+			readings.append("Read back to the first 'time'. How much time has passed since then?")
 	return readings
 
 static func is_possible_turn(words: Array[String], line_index: int) -> bool:

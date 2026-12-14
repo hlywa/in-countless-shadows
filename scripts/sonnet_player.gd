@@ -448,7 +448,7 @@ func _page() -> void:
 		_write("CLICK TO RELEASE THE TYPE", Vector2(110,106), 14, Color(INK,0.45))
 	draw_line(Vector2(892,104),Vector2(892,678),Color(INK,0.13),1.0)
 	if not intro_active:
-		_write("Arrange the words to explore how a sonnet works. H: poetic marks.",Vector2(129,113),15,Color(INK,0.65))
+		_write("Drag a word onto any line. Press H to see the poetic marks.",Vector2(129,113),15,Color(INK,0.65))
 	var intact := intro_active and intro_elapsed <= intro_hold
 	if not intro_active:
 		_draw_form_report(form_report)
@@ -509,10 +509,8 @@ func _draw_reading_view(model: Dictionary) -> void:
 			_write_fitted(line, baseline + Vector2.DOWN, 17, Color(INK, ink_weight), 990.0)
 		_write_fitted(line, baseline, 17, INK, 990.0)
 	_write("FORM: %d / 14 TEN-SYLLABLE LINES  ·  %d / 7 RHYME PAIRS" % [int(model["ten"]),int(model["rhymes"])],Vector2(125,613),14,COPPER)
-	var interpretation := "No reading is prescribed. Consider what the arrangement makes possible."
 	if not model["hypotheses"].is_empty():
-		interpretation = str(model["hypotheses"][0])
-	_write_fitted(interpretation,Vector2(125,649),15,OXBLOOD,1000.0)
+		_write_fitted(str(model["hypotheses"][0]),Vector2(125,649),15,OXBLOOD,1000.0)
 	_write("S SAVE   E EXPORT   L LOAD   R CLOSE",Vector2(125,680),12,INK)
 
 func _draw_piece(i: int) -> void:

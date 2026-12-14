@@ -33,6 +33,10 @@ godot --headless --path . --script res://tests/test_scene_smoke.gd
 godot --headless --path . --script res://tests/test_navigation.gd
 ```
 
+## December 14 reading prompts
+
+Codex checked the local copy changes based on `096aa0b` in Godot 4.7.2 on macOS. All four suites passed. In The Whole Sonnet at 1024 × 576, the drag instruction fit above the page. Pressing **R** with only *lies* on line 1 showed no commentary. Adding *time* to lines 1 and 13 displayed the question about elapsed time below the poem. The other six questions and the web export were not checked visually.
+
 ## Remaining device checks
 
 The title and Level Select still need a keyboard-only playthrough. Other open checks are audible volume and the sound toggle, small windows, exported text contents, browser refresh, and touch and rotation in iPad Safari.
