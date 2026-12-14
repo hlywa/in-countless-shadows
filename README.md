@@ -2,7 +2,9 @@
 
 I am interested in sonnets as engines of possibility. In the same way that a deckbuilder derives its possibility space from the relationships between individual cards, a sonnet derives its possibilities from the relationships between individual words, rhythmic patterns, rhyme, and rhetorical structure.
 
-In the first puzzle, the player rebuilds one line of Shakespeare’s Sonnet 17. In the full poem, the same words can move between lines. Moving a word changes what the player hears when they read the poem back. [Play in the browser](https://hlywa.github.io/in-countless-shadows/) · [Press kit](#press-kit)
+In the first puzzle, the player rebuilds one line of Shakespeare’s Sonnet 17. In the full poem, the same words can move between lines. Moving a word changes what the player hears when they read the poem back.
+
+[Play on itch.io](https://hlywa.itch.io/in-countless-shadows) · [Play on GitHub Pages](https://hlywa.github.io/in-countless-shadows/) · [Press kit](#press-kit)
 
 ## Play
 
@@ -31,6 +33,32 @@ Rachel Heleva, solo project. My main role was Gameplay Systems Programmer and my
 In Godot I rebuilt the eight-word line, checked that it counted ten syllables, and opened the full editor. In the browser I placed “And,” “The,” and “Such” on separate lines and checked that the sidebar counted three occupied lines and zero rhyme pairs. The December 14 build passed all five automated test suites. iPad touch and rotation still need a playthrough. [Tested game revision](https://github.com/hlywa/in-countless-shadows/commit/7c316947226939691c4010ec04af68a765926b86) · [Test results and limits](tests/VALIDATION.md)
 
 I consulted Codex about how to organize the editor and used its code suggestions and test cases for menu navigation and word placement.
+
+## Rachel Heleva’s competency claims
+
+### Game Design Reasoning — Mastered
+
+I wanted to see what a reader could learn about a sonnet by moving one word. My first tray accepted anything that filled ten syllable slots. Ten syllables told you the words fit. I was more interested in what happened when the same ten syllables could be read two ways. After playing *Knotwords*, I reconsidered opening with a menu of poetic concepts. I chose line 9 because I could ask the player to set eight words, then give them the whole poem and let them use that move again. In Godot I rebuilt the line, checked that it reached ten syllables, and placed “The” in the full editor. Codex helped with editor organization, word-placement code suggestions, test cases, and drafting these claims. The choice of poem, word pieces, and opening line was mine. [Early word tray](https://github.com/hlywa/in-countless-shadows/commit/bee525258685e13d3d1ad675c501442cae48407c) · [One-line opening](https://github.com/hlywa/in-countless-shadows/commit/b01b5d09ae0fa9f5fa26ba0aea1d04f66af82307) · [Playthrough](tests/VALIDATION.md)
+
+### Game Systems — Developed
+
+I wanted each word tile to stay identifiable when it moved. Sonnet 17 has two copies of *age*, so the composition stores a separate ID for each copy and keeps the IDs in reading order on each line. This lets a drop change the position of one tile without changing the other copy. In the browser build I placed “And,” “The,” and “Such” on separate lines and checked that the editor counted three occupied lines. The composition tests provide evidence for word order and undo. Codex supplied word-placement code suggestions and test cases. [Word-order revision](https://github.com/hlywa/in-countless-shadows/commit/402bd197ff78bcf71d5744b4ba82d975544d9fae) · [Composition tests](tests/test_composition.gd) · [Playthrough](tests/VALIDATION.md)
+
+### Interaction Design — Developed
+
+I wanted the opening to teach drag and drop on one line before the player had to navigate a whole poem. The tray gives the loose words a place to start, and the count changes as words are placed. I also changed “Try another arrangement” to “Try another word” to make the next action clearer. I rebuilt the line in Godot and checked that the count reached ten and that I could continue into the full editor. Codex helped with placement code and checked intermediate counts in Chrome. [Tray and syllable count](https://github.com/hlywa/in-countless-shadows/commit/dbb5552) · [Placement prompt](scripts/sonnet_player.gd#L668) · [Playthrough](tests/VALIDATION.md)
+
+### Engine Usage — Developed
+
+The opening puzzle and the full editor are separate Godot scenes with different controls. I checked the handoff in Godot by completing the opening line, choosing **Set the whole sonnet**, and placing “The” after the editor loaded. The navigation tests check the scene transitions, and the web build runs those tests before exporting. Codex suggested navigation code and test cases and separately checked the transition in Chrome. [Scene change](scripts/movable_type_lab.gd#L144) · [Navigation tests](tests/test_navigation.gd) · [Web build workflow](.github/workflows/web.yml) · [Playthrough](tests/VALIDATION.md)
+
+### System Interrelations — Developed
+
+Moving a tile changes both its position in the composition and what the poem rules can detect. A word can move within a line without changing its syllable count, while a change to the final word can change a rhyme with another line. In my browser playthrough I checked that three occupied lines showed zero rhyme pairs. Codex separately checked positive and negative examples in Chrome, including *eyes / high* and *eyes / lies*. I used Codex suggestions for editor organization and word placement. [Rhyme rules revision](https://github.com/hlywa/in-countless-shadows/commit/7c31694) · [Playthrough and rhyme checks](tests/VALIDATION.md)
+
+### Design Context — Developed
+
+Anjali Kamat’s sonnet lesson has students put fourteen strips of verse back in order. I chose a smaller piece for my game so players could change a line from within it. Setting the opening line and then placing a word in the full editor let me check that the same action works at both scales. The choice to use Shakespeare’s words as movable pieces was mine. Codex helped with word-placement code suggestions and with drafting this documentation. [Design notes](#a-word-is-a-unit-of-play) · [Kamat’s lesson](https://teachers.yale.edu/download/units/11_02_04.pdf#page=5) · [Opening puzzle](scripts/movable_type_lab.gd) · [Playthrough](tests/VALIDATION.md)
 
 ## Credits
 
