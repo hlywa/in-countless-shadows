@@ -15,11 +15,12 @@ const TRAY_ROWS := 7
 const TRAY_COLS := 2
 const TRAY_PAGE_SIZE := TRAY_ROWS * TRAY_COLS
 const LINE_WORD_GAP := 4.0
+const TITLE_FONT := preload("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf")
+const BODY_FONT := preload("res://assets/fonts/EB_Garamond,UnifrakturCook/EB_Garamond/static/EBGaramond-Regular.ttf")
 @export_range(-1, 13) var featured_line := -1
-var tile_font_size := 20
+var tile_font_size := 19
+var tile_padding := 1.0
 var tile_height := 39.0
-var gothic: Font
-var body_font: Font
 var pieces: Array[Dictionary] = []
 var dragging := -1
 var hover := -1
@@ -33,11 +34,13 @@ var intro_hold := INTRO_HOLD
 var intro_fly := INTRO_FLY
 var intro_active := true
 var tray_page := 0
+var tray_page_count := 1
 var tray_indices: Array[int] = []
 var undo_stack: Array[Dictionary] = []
 var redo_stack: Array[Dictionary] = []
 var drag_snapshot: Dictionary = {}
 var composition: CompositionState
+var form_report: Dictionary = {}
 var reading_view := false
 var show_detail := false
 var feedback_message := ""
@@ -47,6 +50,7 @@ const SAVE_PATH := "user://composition.json"
 
 @onready var paper_sound: AudioStreamPlayer = $PaperSound
 @onready var paper_volume_db := paper_sound.volume_db
+@onready var page_controls := get_node_or_null("WordBankPages") as HBoxContainer
 
 # Include the tray page so undo returns the player to the same words.
 func _snapshot() -> Dictionary:
@@ -57,7 +61,7 @@ func _restore(state: Dictionary) -> void:
 		return
 	if not composition.restore(state["lines"]):
 		return
-	tray_page = clampi(int(state.get("page",0)),0,maxi(0,int((tray_indices.size()-1)/TRAY_PAGE_SIZE)))
+	_set_tray_page(int(state.get("page", 0)))
 	dragging = -1
 	_layout_composition()
 	queue_redraw()
@@ -82,8 +86,10 @@ func _stage_rect() -> Rect2:
 
 func _line_width_fits(ids: Array) -> bool:
 	var x := _line_left()
-	for id in ids:
-		x += float(pieces[int(id)]["width"]) + LINE_WORD_GAP
+	for index in range(ids.size()):
+		if index > 0:
+			x += LINE_WORD_GAP
+		x += float(pieces[ids[index]]["width"])
 	return x <= _stage_rect().end.x - 10.0
 
 func _line_top(line_number: int) -> float:
@@ -101,6 +107,7 @@ func _layout_composition() -> void:
 			pieces[id]["raised"] = true
 			pieces[id]["pos"] = Vector2(x, _line_top(line_number))
 			x += float(pieces[id]["width"]) + LINE_WORD_GAP
+	_refresh_form_report()
 
 # The held word has already been lifted from the composition.
 func _insertion_index(line_number: int, drop_x: float) -> int:
@@ -197,15 +204,15 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		if intro_elapsed >= intro_hold + intro_fly:
 			intro_active = false
-			queue_redraw()
+			_refresh_form_report()
+			if page_controls:
+				page_controls.show()
 	elif dragging >= 0:
 		ink_time += delta
 		queue_redraw()
 
 func _ready() -> void:
-	gothic = load("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf") if ResourceLoader.exists("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf") else ThemeDB.fallback_font
-	body_font = _verse_font()
-	$MainMenu.add_theme_font_override("font", body_font)
+	$MainMenu.add_theme_font_override("font", BODY_FONT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	grab_focus()
@@ -215,10 +222,10 @@ func _ready() -> void:
 	_layout_word_bank()
 	_layout_opening_lines()
 	_layout_composition()
+	if page_controls:
+		_set_tray_page(0)
+		page_controls.visible = not intro_active
 	queue_redraw()
-
-func _verse_font() -> Font:
-	return load("res://assets/fonts/EB_Garamond/EBGaramond-VariableFont_wght.ttf") if ResourceLoader.exists("res://assets/fonts/EB_Garamond/EBGaramond-VariableFont_wght.ttf") else gothic
 
 func _make_words() -> void:
 	pieces.clear()
@@ -229,7 +236,7 @@ func _make_words() -> void:
 		var words: PackedStringArray = PoemData.SONNET_LINES[line_number].split(" ", false)
 		for word_index in range(words.size()):
 			var word: String = words[word_index]
-			var width := maxf(29.0, body_font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, tile_font_size).x + 8.0)
+			var width := maxf(29.0, BODY_FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, tile_font_size).x + 2.0 * tile_padding)
 			pieces.append({"word":word, "width":width,
 				"line":line_number, "word_index":word_index,
 				"syllables":PoemData.syllable_count(word)})
@@ -246,6 +253,7 @@ func _make_words() -> void:
 		tray_indices[j] = old
 
 func _layout_word_bank() -> void:
+	tray_page_count = ceili(float(tray_indices.size()) / TRAY_PAGE_SIZE)
 	for order in range(tray_indices.size()):
 		var id := tray_indices[order]
 		var slot := order % TRAY_PAGE_SIZE
@@ -302,30 +310,12 @@ func _rect(i: int) -> Rect2:
 	return Rect2(_intro_position(i) if intro_active else Vector2(piece["pos"]), Vector2(piece["width"], tile_height))
 
 func _draw_word_join(left_id: int, right_id: int) -> void:
-	var left := PoemData.normalize_word(str(pieces[left_id]["word"]))
-	var right := PoemData.normalize_word(str(pieces[right_id]["word"]))
-	var marks: Array[String] = []
-	var colors: Array[Color] = []
-	for pair in PoemData.TENSIONS:
-		if (left == pair[0] and right == pair[1]) or (left == pair[1] and right == pair[0]):
-			marks.append("◇")
-			colors.append(OXBLOOD)
-	if PoemData.echo_key(left) == PoemData.echo_key(right):
-		marks.append("↺")
-		colors.append(VIOLET)
-	marks.append_array(["?", "⌣"])
-	colors.append_array([TEAL, VIOLET])
+	var relation := PoemData.word_relation(pieces[left_id]["word"], pieces[right_id]["word"])
+	if relation.is_empty():
+		return
+	var color := VIOLET if relation == "echo" else OXBLOOD
 	var edge := _rect(left_id).end
-	_ink_join(Vector2(edge.x + 3.0, edge.y - 18.0), colors[0], 1.0)
-	for i in range(marks.size()):
-		_write(marks[i], Vector2(edge.x - 8.0 + float(i) * 18.0, edge.y - 47.0), 12, colors[i])
-
-func _original_line_words(line_number: int) -> Array[int]:
-	var result: Array[int] = []
-	for i in range(pieces.size()):
-		if int(pieces[i]["line"]) == line_number:
-			result.append(i)
-	return result
+	_write(relation, Vector2(edge.x - 8.0, edge.y - 36.0), 12, color)
 
 func _draw_formal_overlay(model: Dictionary, intact: bool) -> void:
 	if model.is_empty():
@@ -350,7 +340,7 @@ func _draw_formal_overlay(model: Dictionary, intact: bool) -> void:
 	for n in range(14):
 		var line: Dictionary = model["lines"][n]
 		if bool(line["has_words"]):
-			var mark := "∎" if bool(line["end_stopped"]) else "↳"
+			var mark := "■" if bool(line["end_stopped"]) else "→"
 			_write(mark,Vector2(847,145.0+float(n)*39.0),12,VIOLET)
 		_draw_line_marks(line)
 		if int(line["syllables"]) == 10:
@@ -397,13 +387,17 @@ func _draw_volta_mark(line_number: int, intact: bool) -> void:
 	draw_line(Vector2(x+10,cy+10),Vector2(x+16,cy+16),Color(OXBLOOD,0.8),2.0,true)
 	_write("TURN?" if not intact else "VOLTA",Vector2(108,cy-20),11,OXBLOOD)
 
-func _analyze_composition(intact: bool) -> Dictionary:
-	if not intact:
-		return PoemData.composition_report(composition.lines, pieces)
-	var line_ids: Array = []
-	for line_number in range(CompositionState.LINE_COUNT):
-		line_ids.append(_original_line_words(line_number))
-	return PoemData.composition_report(line_ids, pieces)
+func _refresh_form_report() -> void:
+	if featured_line >= 0:
+		return
+	var lines: Array = composition.lines
+	if intro_active:
+		lines = []
+		for n in range(CompositionState.LINE_COUNT):
+			lines.append([])
+		for id in range(pieces.size()):
+			lines[pieces[id]["line"]].append(id)
+	form_report = PoemData.composition_report(lines, pieces)
 
 func _draw_form_report(model: Dictionary) -> void:
 	var left := 910.0
@@ -422,10 +416,10 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 
 func _write(t: String, at: Vector2, font_size: int, color: Color, use_gothic := false) -> void:
-	draw_string(gothic if use_gothic else body_font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	draw_string(TITLE_FONT if use_gothic else BODY_FONT, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
 func _write_fitted(t: String, at: Vector2, font_size: int, color: Color, max_width: float) -> void:
-	draw_string(body_font,at,t,HORIZONTAL_ALIGNMENT_LEFT,max_width,font_size,color,TextServer.JUSTIFICATION_NONE,TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL)
+	draw_string(BODY_FONT,at,t,HORIZONTAL_ALIGNMENT_LEFT,max_width,font_size,color,TextServer.JUSTIFICATION_NONE,TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL)
 
 func _page() -> void:
 	_write("In Countless Shadows", Vector2(105,73), 40, INK, true)
@@ -439,19 +433,16 @@ func _page() -> void:
 	if show_help and not intro_active and composition.placed_count() == 0 and dragging < 0:
 		_write("Lift a word from the ink at right.",Vector2(300,385),22,Color(INK,0.28))
 	_write("SONNET XVII  ·  WORD BANK",Vector2(907,116),15,INK)
-	if not intro_active:
-		_write("PAGE %d / %d    ‹  ›" % [tray_page + 1, int(ceil(float(tray_indices.size()) / float(TRAY_PAGE_SIZE)))], Vector2(909,548), 16, INK)
-	elif intro_elapsed < intro_hold:
+	if intro_active and intro_elapsed < intro_hold:
 		_write("CLICK TO RELEASE THE TYPE", Vector2(110,106), 14, Color(INK,0.45))
 	draw_line(Vector2(892,104),Vector2(892,678),Color(INK,0.13),1.0)
 	if not intro_active:
 		_write("Arrange the words to explore how a sonnet works. H: poetic marks.",Vector2(129,113),15,Color(INK,0.65))
 	var intact := intro_active and intro_elapsed <= intro_hold
-	var model := _analyze_composition(intact) if not intro_active or intact else {}
 	if not intro_active:
-		_draw_form_report(model)
+		_draw_form_report(form_report)
 		_write("S Save  ·  L Load  ·  E Export  ·  R Read",Vector2(910,679),13,Color(INK,0.7))
-	_draw_formal_overlay(model,intact)
+	_draw_formal_overlay(form_report,intact)
 	if show_detail and not intro_active:
 		for line in composition.lines:
 			for i in range(1, line.size()):
@@ -463,7 +454,7 @@ func _page() -> void:
 		_draw_piece(dragging)
 		_draw_drop_preview()
 	if reading_view and not intro_active:
-		_draw_reading_view(model)
+		_draw_reading_view(form_report)
 	if not reading_view and dragging < 0 and not feedback_message.is_empty():
 		_write_fitted(feedback_message,Vector2(110,701),15,feedback_color,760.0)
 
@@ -524,7 +515,7 @@ func _draw_piece(i: int) -> void:
 				draw_circle(Vector2(drip_x,drip_y),2.2,Color(INK,0.72))
 	elif on_page:
 		draw_line(r.position+Vector2(4,tile_height-2),r.position+Vector2(r.size.x-4,tile_height-2),Color(INK,0.15),1.0)
-	_write(word,r.position+Vector2(4,tile_font_size+3),tile_font_size,INK)
+	_write(word,r.position+Vector2(tile_padding,tile_font_size+3),tile_font_size,INK)
 	if i == dragging:
 		for j in range(pieces.size()):
 			if i == j or not bool(pieces[j]["raised"]):
@@ -537,6 +528,16 @@ func _draw_piece(i: int) -> void:
 
 func _on_main_menu_pressed() -> void:
 	PuzzleNavigation.return_to_menu(self)
+
+func _set_tray_page(page: int) -> void:
+	tray_page = clampi(page, 0, tray_page_count - 1)
+	hover = -1
+	if page_controls:
+		page_controls.get_node("Count").text = "PAGE %d / %d" % [tray_page + 1, tray_page_count]
+	queue_redraw()
+
+func _on_page_pressed(direction: int) -> void:
+	_set_tray_page(posmod(tray_page + direction, tray_page_count))
 
 func _shortcut_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -559,6 +560,7 @@ func _shortcut_input(event: InputEvent) -> void:
 			queue_redraw()
 		KEY_R when whole_sonnet:
 			reading_view = not reading_view
+			page_controls.visible = not reading_view
 			queue_redraw()
 		KEY_S when whole_sonnet and not command:
 			_save_composition()
@@ -592,11 +594,9 @@ func _gui_input(event: InputEvent) -> void:
 		return
 
 	var point := _local_point(event.position)
-	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and PILE.has_point(point):
+	if page_controls and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and PILE.has_point(point):
 		var direction := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
-		var last_page := int((tray_indices.size() - 1) / TRAY_PAGE_SIZE)
-		tray_page = clampi(tray_page + direction, 0, last_page)
-		queue_redraw()
+		_set_tray_page(tray_page + direction)
 		accept_event()
 		return
 	if event.button_index != MOUSE_BUTTON_LEFT:
@@ -605,11 +605,6 @@ func _gui_input(event: InputEvent) -> void:
 		if dragging >= 0:
 			_finish_drag(point)
 			accept_event()
-		return
-	if featured_line < 0 and Rect2(900, 517, 275, 40).has_point(point):
-		tray_page = (tray_page + 1) % ceili(float(tray_indices.size()) / TRAY_PAGE_SIZE)
-		queue_redraw()
-		accept_event()
 		return
 	var id := _word_at(point)
 	if id >= 0:
@@ -657,7 +652,7 @@ func _finish_drag(drop: Vector2) -> void:
 	queue_redraw()
 
 func _show_placement_feedback() -> void:
-	var report := _analyze_composition(false)
+	var report := form_report
 	var message := "Word placed. Try another word to see what changes."
 	if report["complete"]:
 		message = "All words placed. Press R to read your poem."

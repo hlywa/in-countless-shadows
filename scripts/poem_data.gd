@@ -22,12 +22,6 @@ const SONNET_LINES := [
 ]
 
 const METER_EXPECTATION := [0, 1, 0, 1, 0, 1, 0, 1, 0, 1]
-const FEATURED_WORD := {
-	"text": "stretchèd",
-	"line_index": 11,
-	"syllables": ["stretch", "èd"],
-	"syllable_count": 2
-}
 const RHYME_PAIRS := [
 	{"a": 0, "b": 2, "words": ["come", "tomb"], "class": "A"},
 	{"a": 1, "b": 3, "words": ["deserts", "parts"], "class": "B"},
@@ -64,7 +58,6 @@ const SOUND_FAMILIES := {
 	"verse":"ERSE", "worse":"ERSE",
 	"men":"EN", "then":"EN"
 }
-const HISTORICAL_OR_SLANT := []
 const EDITORIAL_RHYME_PAIRS := [["come","tomb"],["deserts","parts"],["tongue","song"]]
 const SYLLABLE_OVERRIDES := {
 	"believe":2, "deserts":2, "heaven":2, "poet's":2, "beauty":2, "numbers":2,
@@ -121,6 +114,16 @@ static func echo_key(word: String) -> String:
 			return str(group[0])
 	return normalized
 
+static func word_relation(left_word: String, right_word: String) -> String:
+	var left := normalize_word(left_word)
+	var right := normalize_word(right_word)
+	for pair in TENSIONS:
+		if [left, right] == pair or [right, left] == pair:
+			return "tension"
+	if not left.is_empty() and echo_key(left) == echo_key(right):
+		return "echo"
+	return ""
+
 # A question mark marks an unknown stress.
 const STRESS_PATTERNS := {
 	"who":"?","will":"?","believe":"01","my":"?","verse":"1","in":"?",
@@ -168,7 +171,6 @@ static func metrical_evidence(words: Array[String]) -> Dictionary:
 		"syllables":pattern.length(),"candidate":pattern.length() == 10,
 		"stress_verified":false, "template_fit":uncertain == 0 and deviations == 0 and pattern.length() == 10}
 
-# Reading hypotheses depend on words and their line positions.
 static func reading_hypotheses(lines: Array) -> Array[String]:
 	var normalized_lines: Array = []
 	for line in lines:
@@ -205,29 +207,26 @@ static func reading_hypotheses(lines: Array) -> Array[String]:
 			readings.append("Time returns in the couplet, altered by its position.")
 	return readings
 
-static func turn_evidence(previous_words: Array[String], current_words: Array[String], line_index: int) -> Dictionary:
-	if current_words.is_empty():
-		return {"possible":false,"reason":""}
-	var first := normalize_word(current_words[0])
-	if first in RHETORICAL_MARKERS and line_index > 0:
-		return {"possible":true,"reason":"discourse marker, interpretation required"}
-	return {"possible":false,"reason":""}
+static func is_possible_turn(words: Array[String], line_index: int) -> bool:
+	return line_index > 0 and not words.is_empty() and normalize_word(words[0]) in RHETORICAL_MARKERS
 
 static func line_report(ids: Array, pieces: Array[Dictionary]) -> Dictionary:
 	var words: Array[String] = []
 	var syllables := 0
 	var internal_pauses: Array[int] = []
+	var punctuation := ""
 	for index in range(ids.size()):
 		var piece: Dictionary = pieces[ids[index]]
 		var word: String = piece["word"]
 		words.append(word)
 		syllables += int(piece["syllables"])
-		if index < ids.size() - 1 and word.right(1) in [",", ";", ":", "?", "!"]:
+		punctuation = word.rstrip("'\"’”").right(1)
+		if index < ids.size() - 1 and punctuation in [",", ".", ";", ":", "?", "!"]:
 			internal_pauses.append(index)
 	var ending := "" if words.is_empty() else words[-1]
 	return {
 		"ids": ids, "words": words, "syllables": syllables, "has_words": not ids.is_empty(),
-		"ending": ending, "end_stopped": ending.right(1) in [".", "?", "!", ";", ":"],
+		"ending": ending, "end_stopped": punctuation in [".", "?", "!", ";", ":"],
 		"internal_pauses": internal_pauses
 	}
 
@@ -253,8 +252,7 @@ static func composition_report(line_ids: Array, pieces: Array[Dictionary]) -> Di
 		used += ids.size()
 		if not ids.is_empty():
 			filled += 1
-			var turn: Dictionary = turn_evidence([],words,n)
-			if bool(turn["possible"]):
+			if is_possible_turn(words, n):
 				turns.append(n)
 		if line["syllables"] == 10:
 			ten += 1

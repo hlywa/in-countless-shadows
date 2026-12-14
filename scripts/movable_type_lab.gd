@@ -9,7 +9,6 @@ const TRAY_WORD_GAP := 26.0
 const PAUSE_SIZE := 21
 const STRESS_SIZE := 19
 const IMPRESSION_DURATION := 0.30
-const VERSE_FONT := preload("res://assets/fonts/EB_Garamond,UnifrakturCook/EB_Garamond/static/EBGaramond-Regular.ttf")
 
 var verse_left := VERSE_STAGE.position.x + 10.0
 var impression_word := -1
@@ -17,6 +16,7 @@ var impression_age := 0.0
 
 func _ready() -> void:
 	tile_font_size = 34
+	tile_padding = 4.0
 	tile_height = 63.0
 	intro_hold = 2.8
 	intro_fly = 1.3
@@ -53,9 +53,6 @@ func _line_left() -> float:
 func _stage_rect() -> Rect2:
 	return VERSE_STAGE
 
-func _verse_font() -> Font:
-	return VERSE_FONT
-
 func _line_top(_line_number: int) -> float:
 	return 273.0
 
@@ -87,7 +84,7 @@ func _page() -> void:
 		if complete:
 			draw_rect(EDITOR_LINK, INK)
 			draw_rect(EDITOR_LINK.grow(-4), Color(PAPER, 0.5), false)
-			draw_string(body_font, EDITOR_LINK.position + Vector2(0, 34), "Set the whole sonnet",
+			draw_string(BODY_FONT, EDITOR_LINK.position + Vector2(0, 34), "Set the whole sonnet",
 				HORIZONTAL_ALIGNMENT_CENTER, EDITOR_LINK.size.x, 25, PAPER)
 	draw_line(Vector2(VERSE_STAGE.position.x, 316), Vector2(VERSE_STAGE.end.x, 316), Color(INK, 0.27))
 	if not intro_active or intro_elapsed >= intro_hold:
@@ -133,14 +130,14 @@ func _draw_mark_tooltip(line: Dictionary) -> void:
 	var text := _mark_tooltip(line, point)
 	if text.is_empty():
 		return
-	var width := body_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 28
+	var width := BODY_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 28
 	var x := clampf(point.x - width / 2.0, 24, 1256 - width)
 	var bubble := Rect2(x, point.y + 15, width, 38)
 	draw_rect(bubble, INK)
 	_write(text, bubble.position + Vector2(14, 26), 22, PAPER)
 
 func _center(label: String, baseline: float, font_size: int) -> void:
-	draw_string(body_font, Vector2(0, baseline), label, HORIZONTAL_ALIGNMENT_CENTER, 1280, font_size, INK)
+	draw_string(BODY_FONT, Vector2(0, baseline), label, HORIZONTAL_ALIGNMENT_CENTER, 1280, font_size, INK)
 
 func _gui_input(event: InputEvent) -> void:
 	if PuzzleNavigation.is_primary_press(event):

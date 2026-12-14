@@ -32,6 +32,8 @@ In the local Chrome export, Codex placed “will” on line 1, saved it, moved i
 
 Codex rebuilt the eight-word line in Chrome with the new tray layout. “So should my papers, yellow’d” showed seven syllables, with a pause at the comma. The completed line showed ten syllables. **Set the whole sonnet** opened the full editor, where “will” appeared on line 1 in reading view.
 
+Codex checked the Garamond poem in the local Chrome export. Line 8 showed a square for the period inside its closing quote. The right arrow opened page 2 of the word bank and the left returned to page 1. With marks on, placing “The” beside “the” showed an echo. Placing “will” beside “lies;” left the space between them unmarked.
+
 ## Automated checks
 
 All five suites passed on a clean import in Godot 4.7.2. The Pages workflow uses Godot 4.7 stable and runs the suites before exporting the game.
@@ -39,6 +41,7 @@ All five suites passed on a clean import in Godot 4.7.2. The Pages workflow uses
 - **Navigation.** Mouse presses and releases opened Begin, both Level Select destinations, and Back. The scene-loading suite also covered the earlier Turn, Echo, and Measure scenes.
 - **Word placement.** Moving a word earlier or later in a line put it at the insertion marker. A drop outside the page returned it to its previous line. Undo restored the preceding arrangement, and redo reapplied the move. The input check also opened the reading view and toggled the marks.
 - **Save and load.** Loading a valid save restored the word order. Undo recovered the arrangement from before the load. The loader rejected duplicate word IDs and unsupported versions, including the string `"1"`, and preserved both the current poem and its undo history.
+- **Existing saves in Garamond.** Using the tile widths from both versions, Codex checked that every line that fit in blackletter still fits in Garamond. A version 1 save with the tightest such line loaded, and undo and redo restored both arrangements.
 - **Audio at shutdown.** The input checks reported audio objects still in use on immediate exit. Allowing playback to finish cleared the warning.
 
 ## Remaining device checks

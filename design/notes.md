@@ -16,7 +16,7 @@ In my December 2 plan, I wanted to begin with the last two lines. The player wou
 
 ## Type and ink
 
-On a hand press, a compositor set letters and spaces into lines. The assembled type was locked into a frame before the printer took an impression on paper. I want the game to borrow the distinction between setting and printing. Its blocks are whole words because word order is what the player can change.
+On a hand press, a compositor set letters and spaces into lines. The assembled type was locked into a frame before the printer took an impression on paper. I want the game to borrow the distinction between setting and printing. Its blocks are whole words because word order is what the player can change. The title uses blackletter. The movable words use EB Garamond so a player can read the line as they set it.
 
 For the next visual pass, I want a word to settle into place as one piece and stay easy to lift again. I want to try the stronger ink impression when the player reads the assembled line. Even then a line break can leave a thought unfinished. The opening line ends on *age*, but we have to read on to “Be scorn’d” to learn what the speaker fears will happen to those papers.
 
@@ -37,6 +37,8 @@ Rachel edited the default placement message from “Try another arrangement” t
 Codex implemented the menu and editor refactor, fixed a save-loading error, extended the navigation and composition tests, and helped draft the documentation. A save with its version stored as text now leaves the current poem and its undo history intact. [Playable revision](https://github.com/hlywa/in-countless-shadows/commit/b01b5d09ae0fa9f5fa26ba0aea1d04f66af82307) · [Test results](../tests/VALIDATION.md)
 
 Codex saved the original paper rustle as a WAV and changed the title to print one word at a time. In the editor, Codex separated keyboard shortcuts from word dragging and added the Main menu button shared with One Line. Codex also changed how One Line lays out its eight words. Both scenes now use the same function to count syllables and mark pauses within a line.
+
+Rachel chose EB Garamond for the full poem. Codex set the font, fixed the word bank arrows, and updated the poetry marks. The editor now checks the poem when its words move and uses those results when it draws the page.
 
 ## References
 

@@ -18,7 +18,7 @@ Open `project.godot` in **Godot 4.7.2 stable**, wait for the assets to import, a
 
 - Choose **Begin** to read and reassemble one line of Sonnet 17. Drag type from the tray to the line and drag placed words to reorder them. Restoring the original word order reveals **Set the whole sonnet**. Click it to enter the editor.
 - Choose **Level Select** to open either encounter directly.
-- In **The Whole Sonnet**, click to release the type early or wait for it to scatter. Drag words from the bank to a line. Click the page indicator or scroll over the bank to browse. Press **H** for formal marks and **R** to read the composition.
+- In **The Whole Sonnet**, click to release the type early or wait for it to scatter. Drag words from the bank to a line. Use the arrows or scroll over the word bank to change pages. Press **H** for formal marks and **R** to read the composition.
 - Press **Ctrl/Cmd+Z** to undo and **Ctrl/Cmd+Shift+Z** or **Ctrl/Cmd+Y** to redo. In The Whole Sonnet, **S** saves, **L** loads, and **E** exports plain text to the Godot project’s user data folder. **Settings** toggles sound.
 
 ## Design and testing
@@ -26,7 +26,7 @@ Open `project.godot` in **Godot 4.7.2 stable**, wait for the assets to import, a
 - [Design notes](design/notes.md) and [how word placement works](design/notes.md#what-the-game-keeps-track-of)
 - [Validation results and known limits](tests/VALIDATION.md)
 
-Syllable counts and rhyme families reflect the current editorial rules. Stress, historical rhymes, and possible turns are provisional. The opening puzzle and its link to the full sonnet were checked in desktop Chrome. Some poetry marks appear as boxes in the browser. Touch controls still need a check on iPad.
+Syllable counts and rhyme families reflect the current editorial rules. Stress, historical rhymes, and possible turns are provisional. The opening puzzle, its link to the full sonnet, and the poem’s marks were checked in desktop Chrome. Touch controls still need a check on iPad.
 
 ## Credits and licenses
 

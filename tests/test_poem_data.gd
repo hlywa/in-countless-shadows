@@ -1,6 +1,5 @@
 extends SceneTree
 # Run with: godot --headless --path . --script res://tests/test_poem_data.gd
-# These are deterministic lexical and interpretive regressions, not performance proof.
 var failures := 0
 
 func _check(condition: bool, message: String) -> void:
@@ -18,6 +17,18 @@ func _initialize() -> void:
 	_check(line["syllables"] == 3 and line["words"] == ["papers,", "age,"], "Read a partial line in placed order")
 	_check(line["internal_pauses"] == [0] and line["ending"] == "age,", "Only the internal comma marks a pause")
 	_check(not line["end_stopped"], "A final comma leaves the line open")
+	pieces[0]["word"] = "faces.'"
+	line = PoemData.line_report([1, 0], pieces)
+	_check(line["end_stopped"] and line["ending"] == "faces.'", "A closing quote preserves the period and the printed word")
+	line = PoemData.line_report([0, 1], pieces)
+	_check(line["internal_pauses"] == [0], "A quoted full stop also marks a pause inside a line")
+	pieces[0]["word"] = "child?”"
+	_check(PoemData.line_report([0], pieces)["end_stopped"], "Read punctuation inside a curly quote")
+	pieces[0]["word"] = "touch'd"
+	_check(not PoemData.line_report([0], pieces)["end_stopped"], "An apostrophe inside a word is part of its spelling")
+	_check(PoemData.word_relation("your", "life,") == "", "An ordinary pair has no join label")
+	_check(PoemData.word_relation("numbers", "number") == "echo", "Related forms can echo")
+	_check(PoemData.word_relation("lies;", "truth") == "tension", "Recognize a listed pair in either order")
 	var empty_line := PoemData.line_report([], pieces)
 	_check(not empty_line["has_words"] and empty_line["syllables"] == 0 and empty_line["ending"] == "", "Report an empty line")
 	_check(poem.rhyme_evidence("eyes","lies;") == "supported", "eyes / lies rhyme")
@@ -27,9 +38,9 @@ func _initialize() -> void:
 	_check(poem.rhyme_evidence("tongue,","song:") == "possible", "original F pair is editorial")
 	_check(poem.rhyme_evidence("beauty","rhyme") == "unknown", "unrelated ending not forced")
 	var empty: Array[String] = []
-	_check(not poem.turn_evidence(empty,empty,12)["possible"], "empty line cannot turn")
+	_check(not poem.is_possible_turn(empty, 12), "empty line cannot turn")
 	var marker: Array[String] = ["But","were","some","child"]
-	_check(poem.turn_evidence(empty,marker,12)["possible"], "line-13 But is a turn clue")
+	_check(poem.is_possible_turn(marker, 12), "line-13 But is a turn clue")
 	var ambiguous: Array[String] = ["the","will","of","time"]
 	_check(poem.metrical_evidence(ambiguous)["unknown_words"] > 0, "function-word stress is uncertain")
 	var reading: Array = []
