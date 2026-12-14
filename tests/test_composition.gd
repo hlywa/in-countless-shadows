@@ -38,6 +38,12 @@ func _run() -> void:
 	duplicate[1].append(duplicate[0][0])
 	check(not state.restore(duplicate),"Duplicate IDs must be rejected")
 	check(state.capture() == original_snapshot,"Rejected restores must not mutate composition")
+	for version in [2, "1", null]:
+		player.feedback_message = ""
+		player._restore_saved_composition(JSON.stringify({"version": version, "lines": original}))
+		check(player.feedback_message == "Save format not recognized.", "Reject unsupported save version %s" % [version])
+		check(state.capture() == original_snapshot, "A rejected save must preserve the current word order")
+		check(player.undo_stack.is_empty() and player.redo_stack.is_empty(), "A rejected save must preserve history")
 	state.remove_word(0)
 	check(state.placed_count() == player.pieces.size()-1,"Removing a word makes poem incomplete")
 	check(not player._analyze_composition(false)["complete"],"Incomplete composition must not pass")

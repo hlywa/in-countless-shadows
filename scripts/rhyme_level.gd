@@ -1,5 +1,4 @@
 extends Control
-## A two-ending puzzle: a rhyme is a relationship, not a beauty score.
 const PAPER := Color("#f4efe3")
 const INK := Color("#181410")
 const TEAL := Color("#477e7b")
@@ -32,7 +31,7 @@ func _draw() -> void:
 	_label(str(level["title"]),Vector2(90,150),27)
 	_label(str(level["subtitle"]),Vector2(90,184),20,COPPER)
 	_label(str(level["instruction"]),Vector2(90,229),20)
-	_label("Select a line, then choose its ending.",Vector2(90,260),17,Color(INK,0.65))
+	_label("Choose a word for the highlighted line. Click either line to edit it.",Vector2(90,260),17,Color(INK,0.65))
 	line_rects.clear()
 	for i in range(2):
 		var rect := Rect2(90,290+i*105,770,85)
@@ -40,8 +39,11 @@ func _draw() -> void:
 		draw_rect(rect,Color(TEAL,0.10) if active_slot == i else Color("#fffaf1"))
 		draw_rect(rect,TEAL if active_slot == i else Color(INK,0.2),false,2.0 if active_slot == i else 1.0)
 		var stem := str(level["first_stem"]) if i == 0 else str(level["second_stem"])
-		_label(stem,rect.position+Vector2(15,37),21,INK,body_font,690)
-		_label(str(selected[i]) if not str(selected[i]).is_empty() else "[ choose an ending ]",rect.position+Vector2(20,67),20,TEAL if not str(selected[i]).is_empty() else COPPER)
+		var baseline := rect.position+Vector2(15,50)
+		_label(stem,baseline,21)
+		var ending_x := body_font.get_string_size(stem + " ",HORIZONTAL_ALIGNMENT_LEFT,-1,21).x
+		var ending := str(selected[i])
+		_label(ending if not ending.is_empty() else "____",baseline+Vector2(ending_x,0),21,TEAL if not ending.is_empty() or active_slot == i else COPPER)
 	_label("AVAILABLE ENDINGS",Vector2(90,519),17,INK)
 	choice_rects.clear()
 	for j in range(level["choices"].size()):
@@ -51,18 +53,17 @@ func _draw() -> void:
 		draw_rect(rect,Color(INK,0.28),false,1.0)
 		_label(str(level["choices"][j]),rect.position+Vector2(20,34),23,TEAL if str(level["choices"][j]) in selected else INK)
 	draw_line(Vector2(884,280),Vector2(884,670),Color(INK,0.2))
-	_label("LISTEN FOR THE ECHO",Vector2(900,318),18)
+	_label("LINE ENDINGS",Vector2(900,318),18)
 	var evaluation: Dictionary = PuzzleLevels.rhyme_evaluation(level,selected)
-	_label(str(evaluation["heading"]),Vector2(900,363),18,TEAL if completed else INK,body_font,260)
-	_label(str(evaluation["detail"]),Vector2(900,396),16,INK,body_font,260)
 	if completed:
+		_label("These endings rhyme.",Vector2(900,363),18,TEAL)
 		if bool(evaluation.get("original",false)):
-			_label("Shakespeare's original pair.",Vector2(900,436),16,COPPER,body_font,260)
+			_label("Shakespeare’s original endings.",Vector2(900,396),16,COPPER)
 		else:
-			_label("A new rhyme, not the original.",Vector2(900,436),16,COPPER,body_font,260)
-		_label("How has the meaning changed?",Vector2(900,462),16,INK,body_font,260)
-	elif discovered_once:
-		_label("Try another combination.",Vector2(900,442),16,COPPER,body_font,260)
+			_label("Your version of the couplet.",Vector2(900,396),16,COPPER)
+	else:
+		draw_multiline_string(body_font,Vector2(900,363),str(evaluation["heading"]),HORIZONTAL_ALIGNMENT_LEFT,260,18,-1,INK)
+		draw_multiline_string(body_font,Vector2(900,416),str(evaluation["detail"]),HORIZONTAL_ALIGNMENT_LEFT,260,16,-1,INK)
 	draw_rect(reset_rect,Color("#fffaf1"))
 	draw_rect(reset_rect,Color(INK,0.28),false)
 	_label("Reset endings",reset_rect.position+Vector2(15,29),19)
@@ -97,7 +98,7 @@ func _gui_input(event: InputEvent) -> void:
 		for j in range(choice_rects.size()):
 			if choice_rects[j].has_point(point):
 				var word: String = str(level["choices"][j])
-				# Do not duplicate one physical word token in both positions.
+				# A word can fill only one ending.
 				var other: int = 1 - active_slot
 				if selected[other] == word:
 					selected[other] = ""

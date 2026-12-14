@@ -1,6 +1,19 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/level_select.gd" id="1_script"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf" id="2_display"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row"]
+bg_color = Color(1, 0.98, 0.945, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.094, 0.078, 0.063, 0.22)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back"]
+bg_color = Color(0.278, 0.494, 0.482, 1)
 
 [node name="LevelSelect" type="Control"]
 layout_mode = 3
@@ -10,3 +23,109 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+
+[node name="Paper" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.957, 0.937, 0.89, 1)
+
+[node name="Title" type="Label" parent="."]
+offset_left = 90.0
+offset_top = 72.0
+offset_right = 1090.0
+offset_bottom = 127.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.094, 0.078, 0.063, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_fonts/font = ExtResource("2_display")
+text = "In Countless Shadows"
+
+[node name="Heading" type="Label" parent="."]
+offset_left = 90.0
+offset_top = 145.0
+offset_right = 1090.0
+offset_bottom = 193.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.094, 0.078, 0.063, 1)
+theme_override_font_sizes/font_size = 32
+text = "Choose a puzzle"
+
+[node name="OneLine" type="Button" parent="."]
+offset_left = 90.0
+offset_top = 245.0
+offset_right = 1090.0
+offset_bottom = 321.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_row")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_row")
+theme_override_styles/hover = SubResource("StyleBoxFlat_row")
+accessibility_name = "One Line"
+
+[node name="Title" type="Label" parent="OneLine"]
+offset_left = 22.0
+offset_top = 8.0
+offset_right = 982.0
+offset_bottom = 41.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.094, 0.078, 0.063, 1)
+theme_override_font_sizes/font_size = 24
+text = "One Line"
+
+[node name="Description" type="Label" parent="OneLine"]
+offset_left = 22.0
+offset_top = 39.0
+offset_right = 982.0
+offset_bottom = 67.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.631, 0.42, 0.286, 1)
+theme_override_font_sizes/font_size = 18
+text = "Rebuild a line from movable type"
+
+[node name="WholeSonnet" type="Button" parent="."]
+offset_left = 90.0
+offset_top = 333.0
+offset_right = 1090.0
+offset_bottom = 409.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_row")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_row")
+theme_override_styles/hover = SubResource("StyleBoxFlat_row")
+accessibility_name = "The Whole Sonnet"
+
+[node name="Title" type="Label" parent="WholeSonnet"]
+offset_left = 22.0
+offset_top = 8.0
+offset_right = 982.0
+offset_bottom = 41.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.094, 0.078, 0.063, 1)
+theme_override_font_sizes/font_size = 24
+text = "The Whole Sonnet"
+
+[node name="Description" type="Label" parent="WholeSonnet"]
+offset_left = 22.0
+offset_top = 39.0
+offset_right = 982.0
+offset_bottom = 67.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.631, 0.42, 0.286, 1)
+theme_override_font_sizes/font_size = 18
+text = "Recompose the fourteen-line poem"
+
+[node name="Back" type="Button" parent="."]
+offset_left = 90.0
+offset_top = 620.0
+offset_right = 310.0
+offset_bottom = 675.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_back")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_back")
+theme_override_styles/hover = SubResource("StyleBoxFlat_back")
+text = "Back to menu"
+
+[connection signal="pressed" from="OneLine" to="." method="_on_one_line_pressed"]
+[connection signal="pressed" from="WholeSonnet" to="." method="_on_whole_sonnet_pressed"]
+[connection signal="pressed" from="Back" to="." method="_on_back_pressed"]

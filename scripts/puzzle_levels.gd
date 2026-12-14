@@ -1,12 +1,11 @@
 extends RefCounted
 class_name PuzzleLevels
-## Authored discoveries are not machine judgments of poetic beauty.
 const LEVELS := [
 	{
 		"id":"sonnet17_turn",
 		"title":"I. The Turn",
 		"subtitle":"A poem can change its mind.",
-		"instruction":"Arrange these passages. Can the final thought answer the first?",
+		"instruction":"Put the closing passage in order, from doubt to promise.",
 		"sonnet":17,
 		"units":[
 			{"id":"doubt","label":"A doubt","text":"And your true rights be term'd a poet's rage\nAnd stretchèd meter of an antique song:"},
@@ -21,7 +20,7 @@ const LEVELS := [
 		"id":"sonnet17_rhyme",
 		"title":"II. The Echo",
 		"subtitle":"An ending makes a promise.",
-		"instruction":"Choose the two line endings that answer each other in sound.",
+		"instruction":"Finish both lines with words that rhyme.",
 		"sonnet":17,
 		"mode":"rhyme_pair",
 		"first_stem":"But were some child of yours alive that",
@@ -77,7 +76,6 @@ static func discovered_turn(level: Dictionary, order: Array) -> bool:
 	var rule: Dictionary = level["discovery"]
 	return order.find(rule["before"]) < order.find(rule["turn"]) and order.find(rule["turn"]) < order.find(rule["after"])
 
-# A description of the rhetorical effect of a given ordering, not a quality score.
 static func turn_reading(level: Dictionary, order: Array) -> Dictionary:
 	if not valid_order(level,order):
 		return {"heading":"Incomplete arrangement","lines":["All three passages are needed."]}
@@ -127,8 +125,7 @@ static func meter_reading(words: Array) -> Dictionary:
 		total += count
 	return {"syllables":total,"unknown_words":unknown,"slots":slots,"ten_positions":total == 10}
 
-# User-marked emphasis is an experiment, not an automatic scansion.
-# Each index corresponds to a syllable position in meter_reading().
+# Each index is one syllable in meter_reading().
 static func stress_comparison(words: Array, emphasized: Array) -> Dictionary:
 	var reading: Dictionary = meter_reading(words)
 	var count: int = int(reading["syllables"])

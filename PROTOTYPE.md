@@ -1,5 +1,7 @@
 # Letterpress prototype: Sonnet 17
 
+Historical letterpress prototype notes. The instructions below describe an earlier revision. See [the README](README.md) for the current build.
+
 This branch adds a self-contained Godot 4 scene, `sonnet_player.tscn`, with code-drawn paper, ink impressions, the full Sonnet 17 text, five-foot metrical marks, rhyme labels, a two-syllable `stretchèd` demonstration, undo, and reset.
 
 ## Try it in Godot

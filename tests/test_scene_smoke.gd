@@ -12,6 +12,7 @@ func _initialize() -> void:
 		"res://scenes/volta_level.tscn",
 		"res://scenes/rhyme_level.tscn",
 		"res://scenes/meter_level.tscn",
+		"res://scenes/movable_type_lab.tscn",
 		"res://scenes/sonnet_player.tscn"
 	]:
 		var packed := load(path) as PackedScene

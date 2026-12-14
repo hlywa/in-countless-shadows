@@ -2,7 +2,24 @@ extends RefCounted
 class_name PoemData
 
 ## Hand-authored formal data. Indices are zero-based.
-## A metrical expectation is not an automatic judgment of actual scansion.
+## Meter and rhyme use the working editorial readings.
+
+const SONNET_LINES := [
+	"Who will believe my verse in time to come,",
+	"If it were fill'd with your most high deserts?",
+	"Though yet heaven knows it is but as a tomb",
+	"Which hides your life, and shows not half your parts.",
+	"If I could write the beauty of your eyes",
+	"And in fresh numbers number all your graces,",
+	"The age to come would say 'This poet lies;",
+	"Such heavenly touches ne'er touch'd earthly faces.'",
+	"So should my papers, yellow'd with their age,",
+	"Be scorn'd, like old men of less truth than tongue,",
+	"And your true rights be term'd a poet's rage",
+	"And stretchèd meter of an antique song:",
+	"But were some child of yours alive that time,",
+	"You should live twice; in it, and in my rhyme."
+]
 
 const METER_EXPECTATION := [0, 1, 0, 1, 0, 1, 0, 1, 0, 1]
 const FEATURED_WORD := {
@@ -29,9 +46,7 @@ static func rhyme_partner(line_index: int) -> int:
 			return pair.a
 	return -1
 
-# A small, explicitly provisional phonological lexicon. Unlike a list of
-# original line endings, these families apply wherever a word is placed.
-# The historical / slant pairings are hypotheses, not exact-rhyme proofs.
+# These sound families apply wherever a word is placed.
 const SOUND_FAMILIES := {
 	"come":"COME", "tomb":"TOMB", "some":"COME",
 	"deserts":"DESERTS", "parts":"PARTS",
@@ -106,8 +121,7 @@ static func echo_key(word: String) -> String:
 			return str(group[0])
 	return normalized
 
-# Stress templates are pronunciation hypotheses, not definitive scansion.
-# A question mark means the lexicon cannot responsibly assign stress.
+# A question mark marks an unknown stress.
 const STRESS_PATTERNS := {
 	"who":"?","will":"?","believe":"01","my":"?","verse":"1","in":"?",
 	"time":"1","to":"?","come":"1","if":"?","it":"?","were":"?",
@@ -154,9 +168,7 @@ static func metrical_evidence(words: Array[String]) -> Dictionary:
 		"syllables":pattern.length(),"candidate":pattern.length() == 10,
 		"stress_verified":false, "template_fit":uncertain == 0 and deviations == 0 and pattern.length() == 10}
 
-# Interpretive hypotheses are invitations to read, never completion gates.
-# Interpretations depend on where words are placed, not merely their presence.
-# These are invitations, never scores or authoritative readings.
+# Reading hypotheses depend on words and their line positions.
 static func reading_hypotheses(lines: Array) -> Array[String]:
 	var normalized_lines: Array = []
 	for line in lines:
@@ -200,3 +212,64 @@ static func turn_evidence(previous_words: Array[String], current_words: Array[St
 	if first in RHETORICAL_MARKERS and line_index > 0:
 		return {"possible":true,"reason":"discourse marker, interpretation required"}
 	return {"possible":false,"reason":""}
+
+static func composition_report(line_ids: Array, pieces: Array[Dictionary]) -> Dictionary:
+	var lines: Array[Dictionary] = []
+	var used := 0
+	var ten := 0
+	var filled := 0
+	var turns: Array[int] = []
+	var echoes: Dictionary = {}
+	var arranged_words: Array = []
+	for n in range(line_ids.size()):
+		var ids: Array = line_ids[n]
+		var count := 0
+		var words: Array[String] = []
+		for id in ids:
+			count += int(pieces[id]["syllables"])
+			var word := str(pieces[id]["word"])
+			words.append(word)
+			var key := echo_key(word)
+			if not echoes.has(key):
+				echoes[key] = []
+			echoes[key].append(id)
+		used += ids.size()
+		if not ids.is_empty():
+			filled += 1
+			var turn: Dictionary = turn_evidence([],words,n)
+			if bool(turn["possible"]):
+				turns.append(n)
+		if count == 10:
+			ten += 1
+		var ending := words[words.size()-1] if not words.is_empty() else ""
+		var end_stopped := ending.ends_with(".") or ending.ends_with("?") or ending.ends_with("!") or ending.ends_with(";") or ending.ends_with(":")
+		var internal_pauses: Array[int] = []
+		for k in range(maxi(0,words.size()-1)):
+			var w: String = words[k]
+			if w.ends_with(",") or w.ends_with(";") or w.ends_with(":") or w.ends_with("?") or w.ends_with("!"):
+				internal_pauses.append(k)
+		arranged_words.append(words)
+		lines.append({"ids":ids,"syllables":count,
+			"ending":ending,"end_stopped":end_stopped,"internal_pauses":internal_pauses,
+			"has_words":not ids.is_empty()})
+	var pairs: Array[Dictionary] = []
+	var matched := 0
+	var tentative_rhymes := 0
+	var rhyme_obligations: Array[Dictionary] = []
+	for pair in RHYME_PAIRS:
+		var a: int = pair["a"]
+		var b: int = pair["b"]
+		var evidence: String = rhyme_evidence(str(lines[a]["ending"]), str(lines[b]["ending"]))
+		var is_match := evidence == "supported" or evidence == "possible"
+		if is_match:
+			matched += 1
+		if evidence == "possible":
+			tentative_rhymes += 1
+		pairs.append({"a":a,"b":b,"match":is_match,"evidence":evidence})
+		if evidence == "unknown" and (not str(lines[a]["ending"]).is_empty() or not str(lines[b]["ending"]).is_empty()):
+			rhyme_obligations.append({"a":a,"b":b,"left":str(lines[a]["ending"]),"right":str(lines[b]["ending"])})
+	var complete := used == pieces.size() and filled == CompositionState.LINE_COUNT
+	return {"lines":lines,"filled":filled,"ten":ten,"rhymes":matched,
+		"turns":turns,"pairs":pairs,"echoes":echoes,"rhyme_obligations":rhyme_obligations,
+		"hypotheses":reading_hypotheses(arranged_words),"complete":complete,
+		"tentative_rhymes":tentative_rhymes}

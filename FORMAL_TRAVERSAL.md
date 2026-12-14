@@ -1,5 +1,7 @@
 # Formal traversal experiment
 
+Historical experiment notes. The instructions below describe the earlier stretch-and-traverse mechanic. See [the README](README.md) for the current build.
+
 This branch extends the existing letterpress Sonnet 17 spike without replacing the title screen or scene layout.
 
 ## What changed

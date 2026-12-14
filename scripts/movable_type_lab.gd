@@ -1,190 +1,186 @@
-extends Control
-## Movable-type interaction spike for Sonnet 17, line 12.
-## Word tiles remain whole objects; their width is based on syllable occupancy.
-## This is NOT an automatic scansion or semantic validator.
+extends "res://scripts/sonnet_player.gd"
+## The Sonnet Player's word bank and composition, focused on one verse.
 
-const PAPER := Color("#f4efe3")
-const INK := Color("#25231f")
-const FADED := Color("#8d8577")
-const ACCENT := Color("#9c4a39")
-const BLUE := Color("#426b83")
-const FRAME := Rect2(88, 274, 1104, 174)
-const TRAY := Rect2(88, 492, 1104, 126)
-const CELL := 92.0
-const CELL_ORIGIN := 180.0
+const PROOF_PAPER := Color("#f2eee3")
+const TITLE_INK := Color("#171411")
+const EDITOR_LINK := Rect2(495, 589, 290, 52)
+const VERSE_STAGE := Rect2(120, 243, 1040, 124)
+const TYPE_TRAY := Rect2(90, 432, 1100, 116)
+const WORD_GAP := 26.0
+const PAUSE_SIZE := 21
+const STRESS_SIZE := 19
+const IMPRESSION_DURATION := 0.30
+const VERSE_FONT := preload("res://assets/fonts/EB_Garamond,UnifrakturCook/EB_Garamond/static/EBGaramond-Regular.ttf")
 
-const WORDS := [
-	{"text": "And", "syllables": 1, "parts": ["And"]},
-	{"text": "stretchèd", "syllables": 2, "parts": ["stretch", "èd"]},
-	{"text": "metre", "syllables": 2, "parts": ["me", "tre"]},
-	{"text": "of", "syllables": 1, "parts": ["of"]},
-	{"text": "an", "syllables": 1, "parts": ["an"]},
-	{"text": "antique", "syllables": 2, "parts": ["an", "tique"]},
-	{"text": "song", "syllables": 1, "parts": ["song"]}
-]
-const REFERENCE_ORDER := [0, 1, 2, 3, 4, 5, 6]
-
-var ink_font: Font
-var placed: Array[int] = []
-var tile_rects: Array[Dictionary] = []
-var drag_id := -1
-var drag_at := Vector2.ZERO
-var drag_offset := Vector2.ZERO
-var printed := false
-var printed_text := ""
-var show_guide := true
-var impression := 0.0
+var verse_left := VERSE_STAGE.position.x + 10.0
+var impression_word := -1
+var impression_age := 0.0
 
 func _ready() -> void:
-	ink_font = ThemeDB.fallback_font
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	queue_redraw()
+	tile_font_size = 34
+	tile_height = 63.0
+	super._ready()
+	mouse_exited.connect(queue_redraw)
+	var width := 0.0
+	for id in tray_indices:
+		width += float(pieces[id]["width"])
+	verse_left = (1280.0 - width - 4.0 * (tray_indices.size() - 1)) / 2.0
+	intro_hold = 2.8
+	intro_fly = 1.3
+	intro_active = true
+	_center_original_line()
+	var bank_width := width + WORD_GAP * (tray_indices.size() - 1)
+	var x := (1280.0 - bank_width) / 2.0
+	for id in tray_indices:
+		pieces[id]["tray_pos"] = Vector2(x, TYPE_TRAY.get_center().y - tile_height / 2.0)
+		x += float(pieces[id]["width"]) + WORD_GAP
+	_layout_composition()
 
-func _process(delta: float) -> void:
-	if impression < 1.0:
-		impression = minf(1.0, impression + delta * 2.3)
-		queue_redraw()
+func _center_original_line() -> void:
+	var x := verse_left
+	for piece in pieces:
+		piece["original_pos"] = Vector2(x, _line_top(featured_line))
+		x += float(piece["width"]) + 4.0
+
+func _line_is_complete() -> bool:
+	var ids: Array = composition.lines[featured_line]
+	if ids.size() != pieces.size():
+		return false
+	for i in range(ids.size()):
+		if int(pieces[ids[i]]["word_index"]) != i:
+			return false
+	return true
+
+func _line_left() -> float:
+	return verse_left
+
+func _stage_rect() -> Rect2:
+	return VERSE_STAGE
+
+func _verse_font() -> Font:
+	return VERSE_FONT
+
+func _line_top(_line_number: int) -> float:
+	return 273.0
 
 func _draw() -> void:
-	var sc := maxf(0.65, minf(size.x / 1280.0, size.y / 720.0))
-	var offset := (size - Vector2(1280, 720) * sc) * 0.5
-	draw_rect(Rect2(Vector2.ZERO, size), PAPER)
-	draw_set_transform(offset, 0.0, Vector2(sc, sc))
-	_draw_board()
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_rect(Rect2(Vector2.ZERO, size), PROOF_PAPER)
+	draw_set_transform(_offset(), 0.0, Vector2.ONE * _scale())
+	_page()
+	draw_set_transform(Vector2.ZERO)
 
-func _draw_board() -> void:
-	tile_rects.clear()
-	_text("IN COUNTLESS SHADOWS", Vector2(88, 69), 30, INK)
-	_text("EXPERIMENT 02  /  MOVABLE TYPE", Vector2(90, 96), 14, FADED)
-	draw_line(Vector2(88, 112), Vector2(1192, 112), INK, 1)
-	_text("Compose a line by dragging words into the printing forme.", Vector2(88, 158), 20, INK)
-	_text("Each word is one piece. Its width reflects its number of syllables.", Vector2(88, 186), 15, FADED)
-	_text("A five-foot measure expects ten positions, but rhythm is not just arithmetic.", Vector2(88, 211), 15, FADED)
-	draw_rect(FRAME, Color(INK, 0.025))
-	draw_rect(FRAME, INK, false, 2)
-	_text("PRINTING FORME", Vector2(103, 299), 13, FADED)
-	for i in range(10):
-		var r := Rect2(CELL_ORIGIN + i * CELL, 327, CELL - 3, 91)
-		draw_rect(r, Color(ACCENT, 0.045) if i % 2 == 0 else Color(BLUE, 0.045))
-		draw_rect(r, Color(INK, 0.16), false, 1)
-		if show_guide:
-			_text("u" if i % 2 == 0 else "/", Vector2(r.position.x + 39, 407), 15, FADED)
-		if i % 2 == 0:
-			_text("FOOT %d" % (i / 2 + 1), Vector2(r.position.x + 6, 321), 10, FADED)
-	draw_rect(TRAY, Color(INK, 0.025))
-	draw_rect(TRAY, Color(INK, 0.3), false, 1)
-	_text("TYPE TRAY  /  DRAG PIECES UP INTO THE FORME", Vector2(103, 515), 12, FADED)
-	var syllables := 0
-	for id in placed:
-		var item: Dictionary = WORDS[id]
-		var width: float = float(item["syllables"]) * CELL
-		var r := Rect2(CELL_ORIGIN + syllables * CELL, 340, width - 4, 53)
-		if id != drag_id:
-			_draw_tile(id, r, true)
-		syllables += int(item["syllables"])
-	var tray_x := 111.0
-	for id in range(WORDS.size()):
-		if placed.has(id):
-			continue
-		var label: String = WORDS[id]["text"]
-		var width := maxf(95.0, float(label.length()) * 14.0 + 30.0)
-		var r := Rect2(tray_x, 538, width, 54)
-		if id != drag_id:
-			_draw_tile(id, r, false)
-		tray_x += width + 10.0
-	if drag_id >= 0:
-		var label: String = WORDS[drag_id]["text"]
-		var width := maxf(95.0, float(label.length()) * 14.0 + 30.0)
-		_draw_tile(drag_id, Rect2(drag_at - drag_offset, Vector2(width, 54)), true, false)
-	_text("SYLLABIC OCCUPANCY: %d / 10" % syllables, Vector2(88, 652), 15, INK)
-	if syllables == 10 and placed.size() == WORDS.size():
-		_text("THE FORME IS FULL  /  TRY AN IMPRESSION", Vector2(365, 652), 13, BLUE)
-		_draw_button(Rect2(988, 636, 202, 38), "PRINT", "print")
+func _page() -> void:
+	_write("In Countless Shadows", Vector2(105, 62), 29, TITLE_INK, true)
+	draw_line(Vector2(105, 87), Vector2(1175, 87), Color(INK, 0.30), 1)
+	draw_line(Vector2(105, 91), Vector2(1175, 91), Color(INK, 0.16), 1)
+	PuzzleNavigation.draw_menu(self, body_font)
+	_center("SONNET XVII", 151, 18)
+	var line: Dictionary = {}
+	if intro_active:
+		if intro_elapsed < intro_hold:
+			_center("Read the line", 211, 34)
 	else:
-		_text("Fill the ten positions to print.", Vector2(365, 652), 13, FADED)
-	_draw_button(Rect2(88, 675, 166, 33), "RESET TYPE", "reset")
-	_draw_button(Rect2(267, 675, 185, 33), "HIDE GUIDE" if show_guide else "SHOW GUIDE", "guide")
-	if printed:
-		draw_rect(Rect2(510, 674, 680, 35), Color(BLUE, 0.09))
-		_text("IMPRESSION: " + printed_text, Vector2(520, 697), 15, BLUE)
+		var complete := _line_is_complete()
+		line = _analyze_composition(false)["lines"][featured_line]
+		_center("The line is set" if complete else "Drag the words up to rebuild the line", 211, 34)
+		draw_rect(VERSE_STAGE, Color(INK, 0.035))
+		if line["has_words"]:
+			_draw_line_marks(line, PAUSE_SIZE, STRESS_SIZE)
+			_center("%d of 10 syllables" % int(line["syllables"]), 401, 25)
+		if int(line["ids"].size()) == pieces.size() and not complete:
+			_center("Drag a word along the line to change its place.", 570, 24)
+		if complete:
+			draw_rect(EDITOR_LINK, INK)
+			draw_rect(EDITOR_LINK.grow(-4), Color(PAPER, 0.5), false)
+			draw_string(body_font, EDITOR_LINK.position + Vector2(0, 34), "Set the whole sonnet",
+				HORIZONTAL_ALIGNMENT_CENTER, EDITOR_LINK.size.x, 25, PAPER)
+	draw_line(Vector2(VERSE_STAGE.position.x, 316), Vector2(VERSE_STAGE.end.x, 316), Color(INK, 0.27))
+	if not intro_active or intro_elapsed >= intro_hold:
+		draw_rect(TYPE_TRAY, Color("#e6d8c1"))
+		draw_rect(TYPE_TRAY, Color("#a89376"), false)
+		draw_rect(TYPE_TRAY.grow(-5), Color("#b5a083"), false)
+	for i in range(pieces.size()):
+		if i != dragging:
+			if not intro_active and not bool(pieces[i]["raised"]):
+				var tile := _rect(i)
+				draw_rect(tile, Color("#f7eedc"))
+				draw_rect(tile, Color("#bbab90"), false)
+			_draw_piece(i)
+	if dragging >= 0:
+		var target := _drop_target(mouse_at, dragging)
+		if target["valid"]:
+			var x: float = target["x"]
+			var y := _line_top(featured_line)
+			draw_line(Vector2(x, y - 10), Vector2(x, y + tile_height), INK, 2)
+		_draw_piece(dragging)
+	elif not feedback_message.is_empty():
+		_center("Drop the word in the area above the tray.", 580, 23)
+	if not intro_active and dragging < 0:
+		_draw_mark_tooltip(line)
 
-func _draw_tile(id: int, rect: Rect2, in_forme: bool, register: bool = true) -> void:
-	draw_rect(rect, Color("#eee2cd") if in_forme else Color("#f8f4eb"))
-	draw_rect(rect, ACCENT if in_forme else INK, false, 1.5)
-	var label: String = WORDS[id]["text"]
-	_text(label, rect.position + Vector2(10, 32), 20, INK)
-	if in_forme and int(WORDS[id]["syllables"]) > 1:
-		for k in range(1, int(WORDS[id]["syllables"])):
-			draw_line(Vector2(rect.position.x + CELL * k, rect.position.y + 5), Vector2(rect.position.x + CELL * k, rect.end.y - 5), Color(ACCENT, 0.4), 1)
-	if register:
-		tile_rects.append({"id": id, "rect": rect})
+func _mark_tooltip(line: Dictionary, point: Vector2) -> String:
+	for pause_index in line["internal_pauses"]:
+		var mark := _pause_mark_position(_rect(line["ids"][pause_index]))
+		if Rect2(mark - Vector2(8, PAUSE_SIZE), Vector2(28, PAUSE_SIZE + 8)).has_point(point):
+			return "Pause · Punctuation suggests a break in the line."
+	for id in line["ids"]:
+		var rect := _rect(id)
+		var mark := _stress_mark_position(rect)
+		if Rect2(mark - Vector2(4, STRESS_SIZE), Vector2(rect.size.x, STRESS_SIZE + 6)).has_point(point):
+			return "/ stressed     ˘ unstressed     ? uncertain"
+	return ""
 
-func _draw_button(rect: Rect2, label: String, _action: String) -> void:
-	draw_rect(rect, Color(INK, 0.045))
-	draw_rect(rect, INK, false, 1)
-	_text(label, rect.position + Vector2(12, 23), 13, INK)
+func _draw_mark_tooltip(line: Dictionary) -> void:
+	var pointer := get_local_mouse_position()
+	if not Rect2(Vector2.ZERO, size).has_point(pointer):
+		return
+	var point := _local_point(pointer)
+	var text := _mark_tooltip(line, point)
+	if text.is_empty():
+		return
+	var width := body_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 28
+	var x := clampf(point.x - width / 2.0, 24, 1256 - width)
+	var bubble := Rect2(x, point.y + 15, width, 38)
+	draw_rect(bubble, INK)
+	_write(text, bubble.position + Vector2(14, 26), 22, PAPER)
 
-func _text(label: String, pos: Vector2, font_size: int, color: Color) -> void:
-	draw_string(ink_font, pos + Vector2(0.5, 0.6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, 0.08 * impression))
-	draw_string(ink_font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(color, impression))
+func _center(label: String, baseline: float, font_size: int) -> void:
+	draw_string(body_font, Vector2(0, baseline), label, HORIZONTAL_ALIGNMENT_CENTER, 1280, font_size, INK)
 
 func _gui_input(event: InputEvent) -> void:
-	var sc := maxf(0.65, minf(size.x / 1280.0, size.y / 720.0))
-	var offset := (size - Vector2(1280, 720) * sc) * 0.5
-	if event is InputEventMouseMotion and drag_id >= 0:
-		drag_at = (event.position - offset) / sc
-		queue_redraw()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		var p: Vector2 = (event.position - offset) / sc
-		if event.pressed:
-			for i in range(tile_rects.size() - 1, -1, -1):
-				var tile: Dictionary = tile_rects[i]
-				if tile["rect"].has_point(p):
-					drag_id = tile["id"]
-					drag_offset = p - tile["rect"].position
-					drag_at = p
-					printed = false
-					queue_redraw()
-					accept_event()
-					return
-			if Rect2(88, 675, 166, 33).has_point(p):
-				placed.clear()
-				printed = false
-				printed_text = ""
-			elif Rect2(267, 675, 185, 33).has_point(p):
-				show_guide = not show_guide
-			elif Rect2(988, 636, 202, 38).has_point(p) and placed.size() == WORDS.size():
-				printed_text = _assembled_text()
-				printed = true
-			queue_redraw()
-		elif drag_id >= 0:
-			var id := drag_id
-			drag_id = -1
-			placed.erase(id)
-			if FRAME.has_point(p):
-				var count := 0
-				for other in placed:
-					count += int(WORDS[other]["syllables"])
-				var needed: int = WORDS[id]["syllables"]
-				if count + needed <= 10:
-					var target := clampi(int(roundf((p.x - CELL_ORIGIN) / CELL)), 0, 10)
-					var running := 0
-					var insertion := placed.size()
-					for j in range(placed.size()):
-						var span: int = WORDS[placed[j]]["syllables"]
-						if target < running + span / 2.0:
-							insertion = j
-							break
-						running += span
-					placed.insert(insertion, id)
-			printed = false
-			queue_redraw()
+	if PuzzleNavigation.is_primary_press(event):
+		var point := _local_point(event.position)
+		if not intro_active and _line_is_complete() and EDITOR_LINK.has_point(point):
+			get_tree().change_scene_to_file("res://scenes/sonnet_player.tscn")
 			accept_event()
+			return
+		if PuzzleNavigation.MENU_RECT.has_point(point):
+			PuzzleNavigation.return_to_menu(self)
+			accept_event()
+			return
+		feedback_message = ""
+	super._gui_input(event)
 
-func _assembled_text() -> String:
-	var words: PackedStringArray = []
-	for id in placed:
-		words.append(WORDS[id]["text"])
-	return " ".join(words)
+func _insert_piece(id: int, line_number: int, index: int) -> bool:
+	if not super._insert_piece(id, line_number, index):
+		return false
+	impression_word = id
+	impression_age = 0.0
+	return true
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if impression_word >= 0:
+		impression_age += delta
+		if impression_age >= IMPRESSION_DURATION:
+			impression_word = -1
+		queue_redraw()
+
+func _draw_piece(i: int) -> void:
+	super._draw_piece(i)
+	if i != impression_word or i == dragging or not pieces[i]["raised"]:
+		return
+	var progress := impression_age / IMPRESSION_DURATION
+	var r := _rect(i)
+	var offset_y := -sin(progress * PI) * 5.0
+	_write(pieces[i]["word"], r.position + Vector2(4, tile_font_size + 3 + offset_y), tile_font_size, Color(INK, (1.0 - progress) * 0.42))
