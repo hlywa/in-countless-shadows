@@ -4,7 +4,7 @@ I am interested in sonnets as engines of possibility. In the same way that a dec
 
 In the first puzzle, the player rebuilds one line of Shakespeare’s Sonnet 17. In the full poem, the same words can move between lines. Moving a word changes what the player hears when they read the poem back.
 
-[Play on itch.io](https://hlywa.itch.io/in-countless-shadows) · [Play on GitHub Pages](https://hlywa.github.io/in-countless-shadows/) · [Press kit](#press-kit)
+[Play on itch.io](https://hlywa.itch.io/in-countless-shadows) · [Play on GitHub Pages](https://hlywa.github.io/in-countless-shadows/) · [Trailer](https://drive.google.com/file/d/1g7Ng8FZfSUidRgrssU54-0LM8FsB1Svd/view?usp=drive_link) · [Press kit](#press-kit) · [Initial plan](https://docs.google.com/document/d/1fWs5TibhDMsqMZSN_KGolOYsSrSLM5gt8ZdnQY0NIK0/edit?usp=drive_link)
 
 ## Play
 
