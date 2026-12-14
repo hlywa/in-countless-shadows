@@ -34,6 +34,10 @@ Codex rebuilt the eight-word line in Chrome with the new tray layout. “So shou
 
 Codex checked the Garamond poem in the local Chrome export. Line 8 showed a square for the period inside its closing quote. The right arrow opened page 2 of the word bank and the left returned to page 1. With marks on, placing “The” beside “the” showed an echo. Placing “will” beside “lies;” left the space between them unmarked.
 
+Codex rebuilt the eight-word line in Chrome and opened The Whole Sonnet. Moving *time* from line 1 to line 13 paired it with *rhyme* on line 14. Dropping *time* below the page returned it to line 13. Pressing R showed both words in the couplet and one connected rhyme pair.
+
+In Godot 4.7.2, Codex compared frames at release, halfway through the movement, and at rest. The word moved down three pixels in both scenes and could be picked up again immediately. The reading view's ink was darkest when it opened and lighter in each of the next two samples.
+
 ## Automated checks
 
 All five suites passed on a clean import in Godot 4.7.2. The Pages workflow uses Godot 4.7 stable and runs the suites before exporting the game.

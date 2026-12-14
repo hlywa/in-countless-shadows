@@ -18,7 +18,7 @@ In my December 2 plan, I wanted to begin with the last two lines. The player wou
 
 On a hand press, a compositor set letters and spaces into lines. The assembled type was locked into a frame before the printer took an impression on paper. I want the game to borrow the distinction between setting and printing. Its blocks are whole words because word order is what the player can change. The title uses blackletter. The movable words use EB Garamond so a player can read the line as they set it.
 
-For the next visual pass, I want a word to settle into place as one piece and stay easy to lift again. I want to try the stronger ink impression when the player reads the assembled line. Even then a line break can leave a thought unfinished. The opening line ends on *age*, but we have to read on to “Be scorn’d” to learn what the speaker fears will happen to those papers.
+A thin line shows where a word will go. When I release it, the word settles into place and I can lift it again. The stronger ink impression comes when I press R to read the poem. Even then a line break can leave a thought unfinished. The opening line ends on *age*, but we have to read on to “Be scorn’d” to learn what the speaker fears will happen to those papers.
 
 ## What the game keeps track of
 
@@ -38,7 +38,7 @@ Codex implemented the menu and editor refactor, fixed a save-loading error, exte
 
 Codex saved the original paper rustle as a WAV and changed the title to print one word at a time. In the editor, Codex separated keyboard shortcuts from word dragging and added the Main menu button shared with One Line. Codex also changed how One Line lays out its eight words. Both scenes now use the same function to count syllables and mark pauses within a line.
 
-Rachel chose EB Garamond for the full poem. Codex set the font, fixed the word bank arrows, and updated the poetry marks. The editor now checks the poem when its words move and uses those results when it draws the page.
+Rachel chose EB Garamond for the full poem. Codex set the font, fixed the word bank arrows, and updated the poetry marks. The editor now checks the poem when its words move and uses those results when it draws the page. Codex replaced the ink drips with the word settling on release and added the ink impression in the reading view.
 
 ## References
 

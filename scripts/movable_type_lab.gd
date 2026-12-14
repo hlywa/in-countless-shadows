@@ -8,11 +8,8 @@ const TYPE_TRAY := Rect2(90, 432, 1100, 116)
 const TRAY_WORD_GAP := 26.0
 const PAUSE_SIZE := 21
 const STRESS_SIZE := 19
-const IMPRESSION_DURATION := 0.30
 
 var verse_left := VERSE_STAGE.position.x + 10.0
-var impression_word := -1
-var impression_age := 0.0
 
 func _ready() -> void:
 	tile_font_size = 34
@@ -148,27 +145,3 @@ func _gui_input(event: InputEvent) -> void:
 			return
 		feedback_message = ""
 	super._gui_input(event)
-
-func _insert_piece(id: int, line_number: int, index: int) -> bool:
-	if not super._insert_piece(id, line_number, index):
-		return false
-	impression_word = id
-	impression_age = 0.0
-	return true
-
-func _process(delta: float) -> void:
-	super._process(delta)
-	if impression_word >= 0:
-		impression_age += delta
-		if impression_age >= IMPRESSION_DURATION:
-			impression_word = -1
-		queue_redraw()
-
-func _draw_piece(i: int) -> void:
-	super._draw_piece(i)
-	if i != impression_word or i == dragging or not pieces[i]["raised"]:
-		return
-	var progress := impression_age / IMPRESSION_DURATION
-	var r := _rect(i)
-	var offset_y := -sin(progress * PI) * 5.0
-	_write(pieces[i]["word"], r.position + Vector2(4, tile_font_size + 3 + offset_y), tile_font_size, Color(INK, (1.0 - progress) * 0.42))

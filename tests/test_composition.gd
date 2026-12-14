@@ -20,6 +20,13 @@ func _run() -> void:
 	check(player.form_report["complete"], "The opening shows the intact poem")
 	player._process(player.intro_hold + player.intro_fly)
 	check(player.form_report["filled"] == 0, "Releasing the type leaves an empty composition")
+	for n in range(CompositionState.LINE_COUNT):
+		var top: float = player._line_top(n)
+		for y in [top, top + player.LINE_SPACING - 0.1]:
+			var target: Dictionary = player._drop_target(Vector2(player._line_left(), y), 0)
+			check(target.get("line", -1) == n, "Drops across row %d should reach that line" % (n + 1))
+	var below_page := Vector2(player._line_left(), player._stage_rect().end.y)
+	check(not player._drop_target(below_page, 0)["valid"], "Reject a drop below the last line")
 	await process_frame
 	for route in [["Next", 1], ["Previous", 0], ["Previous", player.tray_page_count - 1], ["Next", 0]]:
 		var button := player.get_node("WordBankPages/" + str(route[0])) as Button

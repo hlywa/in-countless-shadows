@@ -6,7 +6,8 @@ const TEAL := Color("#477e7b")
 const COPPER := Color("#a16b49")
 const VIOLET := Color("#65558d")
 const OXBLOOD := Color("#a4484d")
-const STAGE := Rect2(105, 125, 775, 555)
+const LINE_SPACING := 39.0
+const STAGE := Rect2(105, 123, 775, CompositionState.LINE_COUNT * LINE_SPACING)
 const PILE := Rect2(902, 125, 273, 430)
 const INTRO_HOLD := 4.35
 const INTRO_FLY := 9.8
@@ -15,12 +16,15 @@ const TRAY_ROWS := 7
 const TRAY_COLS := 2
 const TRAY_PAGE_SIZE := TRAY_ROWS * TRAY_COLS
 const LINE_WORD_GAP := 4.0
+const SETTLE_DISTANCE := 3.0
+const SETTLE_DURATION := 0.12
+const IMPRESSION_DURATION := 0.19
 const TITLE_FONT := preload("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf")
 const BODY_FONT := preload("res://assets/fonts/EB_Garamond,UnifrakturCook/EB_Garamond/static/EBGaramond-Regular.ttf")
 @export_range(-1, 13) var featured_line := -1
 var tile_font_size := 19
 var tile_padding := 1.0
-var tile_height := 39.0
+var tile_height := LINE_SPACING
 var pieces: Array[Dictionary] = []
 var dragging := -1
 var hover := -1
@@ -28,7 +32,9 @@ var grab := Vector2.ZERO
 var mouse_at := Vector2.ZERO
 var show_help := true
 var intro_rustle_clock := 0.0
-var ink_time := 0.0
+var settling_word := -1
+var settle_left := 0.0
+var impression_left := 0.0
 var intro_elapsed := 0.0
 var intro_hold := INTRO_HOLD
 var intro_fly := INTRO_FLY
@@ -93,9 +99,10 @@ func _line_width_fits(ids: Array) -> bool:
 	return x <= _stage_rect().end.x - 10.0
 
 func _line_top(line_number: int) -> float:
-	return 123.0 + float(line_number) * 39.0
+	return STAGE.position.y + line_number * LINE_SPACING
 
 func _layout_composition() -> void:
+	settle_left = 0.0
 	for id in range(pieces.size()):
 		pieces[id]["raised"] = false
 		if id != dragging:
@@ -189,6 +196,12 @@ func _export_text() -> void:
 	_notify("Text exported to the game data folder.",TEAL)
 
 func _process(delta: float) -> void:
+	if settle_left > 0.0:
+		settle_left = maxf(0.0, settle_left - delta)
+		queue_redraw()
+	if impression_left > 0.0:
+		impression_left = maxf(0.0, impression_left - delta)
+		queue_redraw()
 	if feedback_age > 0.0:
 		feedback_age = maxf(0.0, feedback_age - delta)
 		if feedback_age == 0.0:
@@ -207,9 +220,6 @@ func _process(delta: float) -> void:
 			_refresh_form_report()
 			if page_controls:
 				page_controls.show()
-	elif dragging >= 0:
-		ink_time += delta
-		queue_redraw()
 
 func _ready() -> void:
 	$MainMenu.add_theme_font_override("font", BODY_FONT)
@@ -330,8 +340,8 @@ func _draw_formal_overlay(model: Dictionary, intact: bool) -> void:
 		var a: int = pair["a"]
 		var b: int = pair["b"]
 		var x := 866.0
-		var ya := 145.0 + float(a)*39.0
-		var yb := 145.0 + float(b)*39.0
+		var ya := _line_top(a) + 22.0
+		var yb := _line_top(b) + 22.0
 		var relation_color: Color = COPPER if bool(pair["match"]) else Color(COPPER,0.32)
 		draw_line(Vector2(x,ya),Vector2(x+9,ya),Color(relation_color,0.7),1.4)
 		draw_line(Vector2(x+9,ya),Vector2(x+9,yb),Color(relation_color,0.43),1.1)
@@ -341,10 +351,10 @@ func _draw_formal_overlay(model: Dictionary, intact: bool) -> void:
 		var line: Dictionary = model["lines"][n]
 		if bool(line["has_words"]):
 			var mark := "■" if bool(line["end_stopped"]) else "→"
-			_write(mark,Vector2(847,145.0+float(n)*39.0),12,VIOLET)
+			_write(mark, Vector2(847, _line_top(n) + 22.0), 12, VIOLET)
 		_draw_line_marks(line)
 		if int(line["syllables"]) == 10:
-			draw_circle(Vector2(118,144.0+float(n)*39.0),2.4,TEAL)
+			draw_circle(Vector2(118, _line_top(n) + 21.0), 2.4, TEAL)
 	for key in model["echoes"]:
 		var occurrences: Array = model["echoes"][key]
 		if occurrences.size() > 1:
@@ -381,7 +391,7 @@ func _draw_line_marks(line: Dictionary, pause_size := 12, stress_size := 11) -> 
 		_write(marks,_stress_mark_position(rect),stress_size,Color(TEAL,0.83))
 
 func _draw_volta_mark(line_number: int, intact: bool) -> void:
-	var cy := 142.0 + float(line_number) * 39.0
+	var cy := _line_top(line_number) + 19.0
 	var x := 112.0
 	draw_arc(Vector2(x,cy),14.0,-PI*0.62,PI*0.64,22,Color(OXBLOOD,0.8),2.0,true)
 	draw_line(Vector2(x+10,cy+10),Vector2(x+16,cy+16),Color(OXBLOOD,0.8),2.0,true)
@@ -424,8 +434,8 @@ func _write_fitted(t: String, at: Vector2, font_size: int, color: Color, max_wid
 func _page() -> void:
 	_write("In Countless Shadows", Vector2(105,73), 40, INK, true)
 	draw_line(Vector2(105,87),Vector2(1175,87),Color(INK,0.16),1.0)
-	for line_index in range(14):
-		var baseline_y := 154.0 + float(line_index) * 39.0
+	for line_index in range(CompositionState.LINE_COUNT):
+		var baseline_y := _line_top(line_index) + 31.0
 		var line_color := Color(INK, 0.085 if line_index == 12 else 0.038)
 		draw_line(Vector2(129,baseline_y),Vector2(862,baseline_y),line_color,1.0)
 		if line_index == 3 or line_index == 7 or line_index == 11:
@@ -459,10 +469,11 @@ func _page() -> void:
 		_write_fitted(feedback_message,Vector2(110,701),15,feedback_color,760.0)
 
 func _drop_target(p: Vector2, id: int) -> Dictionary:
-	var line_number := featured_line if featured_line >= 0 else roundi((p.y - 142.5) / 39.0)
-	var target_y := _line_top(line_number) + 19.5
-	if not _stage_rect().has_point(p) or line_number < 0 or line_number >= 14 or (featured_line < 0 and absf(p.y-target_y) > 19.0):
+	if not _stage_rect().has_point(p):
 		return {"valid":false,"reason":"Move the word onto a line in the poem."}
+	var line_number := featured_line
+	if line_number < 0:
+		line_number = floori((p.y - STAGE.position.y) / LINE_SPACING)
 	var index := _insertion_index(line_number, p.x)
 	var candidate: Array = composition.lines[line_number].duplicate()
 	candidate.insert(index,id)
@@ -478,8 +489,7 @@ func _draw_drop_preview() -> void:
 	if bool(target["valid"]):
 		var x: float = target["x"]
 		var y := _line_top(target["line"])
-		draw_rect(Rect2(129,y-2,733,36),Color(TEAL,0.055))
-		draw_line(Vector2(x,y-4),Vector2(x,y+30),TEAL,2.5)
+		draw_line(Vector2(x, y), Vector2(x, y + tile_height - 4.0), TEAL, 2.5)
 		_write("Place in line %d, position %d" % [int(target["line"])+1,int(target["index"])+1],Vector2(110,701),15,TEAL)
 	else:
 		_write_fitted(str(target["reason"]),Vector2(110,701),15,OXBLOOD,760.0)
@@ -490,7 +500,12 @@ func _draw_reading_view(model: Dictionary) -> void:
 	_write("YOUR SONNET  ·  R TO RETURN",Vector2(124,126),20,INK)
 	for n in range(14):
 		var words: Array[String] = model["lines"][n]["words"]
-		_write_fitted("%2d   %s" % [n+1," ".join(words)],Vector2(126,162+n*30),17,INK,990.0)
+		var line := "%2d   %s" % [n + 1, " ".join(words)]
+		var baseline := Vector2(126, 162 + n * 30)
+		if impression_left > 0.0 and not words.is_empty():
+			var ink_weight := 0.6 * impression_left / IMPRESSION_DURATION
+			_write_fitted(line, baseline + Vector2.DOWN, 17, Color(INK, ink_weight), 990.0)
+		_write_fitted(line, baseline, 17, INK, 990.0)
 	_write("FORM: %d / 14 TEN-SYLLABLE LINES  ·  %d / 7 RHYME PAIRS" % [int(model["ten"]),int(model["rhymes"])],Vector2(125,613),14,COPPER)
 	var interpretation := "No reading is prescribed. Consider what the arrangement makes possible."
 	if not model["hypotheses"].is_empty():
@@ -501,30 +516,18 @@ func _draw_reading_view(model: Dictionary) -> void:
 func _draw_piece(i: int) -> void:
 	var r := _rect(i)
 	var word: String = str(pieces[i]["word"])
-	var active := i == hover or i == dragging
 	var on_page := bool(pieces[i]["raised"]) and not intro_active
-	if active:
-		draw_rect(r.grow(4),Color(INK,0.045))
-		_ink_outline(r,INK)
-		if i == dragging:
-			var phase := fposmod(ink_time * 26.0,19.0)
-			for drop in range(3):
-				var drip_x := r.position.x + 10.0 + float(drop) * maxf(9.0,(r.size.x-20.0)/3.0)
-				var drip_y := r.end.y + fposmod(phase + float(drop)*7.0,21.0)
-				draw_line(Vector2(drip_x,r.end.y),Vector2(drip_x,drip_y),Color(INK,0.55),1.5,true)
-				draw_circle(Vector2(drip_x,drip_y),2.2,Color(INK,0.72))
+	if i == dragging:
+		draw_rect(r.grow(2), Color("#e6d8c1"))
+		draw_rect(r.grow(2), Color(INK, 0.65), false)
+	elif i == hover:
+		draw_rect(r.grow(2), Color(INK, 0.07))
 	elif on_page:
 		draw_line(r.position+Vector2(4,tile_height-2),r.position+Vector2(r.size.x-4,tile_height-2),Color(INK,0.15),1.0)
-	_write(word,r.position+Vector2(tile_padding,tile_font_size+3),tile_font_size,INK)
-	if i == dragging:
-		for j in range(pieces.size()):
-			if i == j or not bool(pieces[j]["raised"]):
-				continue
-			var target := _rect(j)
-			var distance := (r.position - Vector2(target.end.x+9,target.position.y)).length()
-			if distance < 46.0:
-				_ink_outline(target,INK)
-				_ink_join(Vector2(target.end.x+5,target.get_center().y),INK,1.0 - distance / 55.0)
+	var baseline := r.position + Vector2(tile_padding, tile_font_size + 3)
+	if i == settling_word:
+		baseline.y -= SETTLE_DISTANCE * settle_left / SETTLE_DURATION
+	_write(word, baseline, tile_font_size, INK)
 
 func _on_main_menu_pressed() -> void:
 	PuzzleNavigation.return_to_menu(self)
@@ -560,6 +563,7 @@ func _shortcut_input(event: InputEvent) -> void:
 			queue_redraw()
 		KEY_R when whole_sonnet:
 			reading_view = not reading_view
+			impression_left = IMPRESSION_DURATION if reading_view else 0.0
 			page_controls.visible = not reading_view
 			queue_redraw()
 		KEY_S when whole_sonnet and not command:
@@ -634,6 +638,7 @@ func _start_drag(id: int, point: Vector2) -> void:
 func _finish_drag(drop: Vector2) -> void:
 	var id := dragging
 	dragging = -1
+	hover = -1
 	var target := _drop_target(drop, id)
 	if not target["valid"]:
 		_restore(drag_snapshot)
@@ -646,6 +651,8 @@ func _finish_drag(drop: Vector2) -> void:
 
 	undo_stack.append(drag_snapshot)
 	redo_stack.clear()
+	settling_word = id
+	settle_left = SETTLE_DURATION
 	if featured_line < 0:
 		_show_placement_feedback()
 	_play_paper_sound()
@@ -663,27 +670,6 @@ func _show_placement_feedback() -> void:
 	elif int(report["rhymes"]) > 0:
 		message = "%d rhyme pairs now connect." % int(report["rhymes"])
 	_notify(message, TEAL)
-
-func _ink_outline(r: Rect2, ink_color: Color) -> void:
-	var edge := r.grow(3.0)
-	draw_rect(edge,Color(ink_color,0.07))
-	draw_rect(edge,Color(ink_color,0.85),false,2.0)
-	for k in range(4):
-		var x := edge.position.x + 7.0 + float(k) * (edge.size.x - 14.0) / 4.0
-		var y := edge.end.y + float((k * 7 + 3) % 5)
-		draw_circle(Vector2(x,y),2.0 + float(k % 2),Color(ink_color,0.74))
-		draw_line(Vector2(x,edge.end.y),Vector2(x,y+3.0+float(k % 3)*3.0),Color(ink_color,0.6),1.8,true)
-
-func _ink_join(center: Vector2, ink_color: Color, strength: float) -> void:
-	var alpha := clampf(strength,0.15,1.0)
-	draw_circle(center,8.0,Color(ink_color,0.38*alpha))
-	draw_circle(center+Vector2(3,1),5.0,Color(ink_color,0.85*alpha))
-	draw_circle(center+Vector2(-4,-2),3.0,Color(ink_color,0.75*alpha))
-	for k in range(3):
-		var dx := float(k-1)*5.0
-		var length := 7.0 + float((k*7+3)%9)
-		draw_line(center+Vector2(dx,3),center+Vector2(dx,length),Color(ink_color,0.7*alpha),2.0,true)
-		draw_circle(center+Vector2(dx,length),2.5,Color(ink_color,0.7*alpha))
 
 func _play_paper_sound(offset_db := 0.0) -> void:
 	paper_sound.volume_db = paper_volume_db + offset_db
