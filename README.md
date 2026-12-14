@@ -1,8 +1,10 @@
 # In Countless Shadows
 
-I am interested in sonnets as engines of possibility. In the same way that a deckbuilder derives its possibility space from the relationships between individual cards, a sonnet derives its possibilities from the relationships between individual words, rhythmic patterns, rhyme, and rhetorical structure.
+*What if a reading of a poem were something you could try, like a solution to a puzzle?*
 
-In the first puzzle, the player rebuilds one line of Shakespeare’s Sonnet 17. In the full poem, the same words can move between lines. Moving a word changes what the player hears when they read the poem back.
+I made *In Countless Shadows* to see what you can learn about a sonnet by moving its words. A word can carry the rhythm of one line, rhyme with a word several lines away, and help turn the poem’s argument. Move it and read the poem again. What changed? What can you do with that?
+
+This prototype starts with Shakespeare’s Sonnet 17. You put one line back together, then use the words of the whole poem to make a reading of your own.
 
 [Play on itch.io](https://hlywa.itch.io/in-countless-shadows) · [Play on GitHub Pages](https://hlywa.github.io/in-countless-shadows/) · [Trailer](https://drive.google.com/file/d/1g7Ng8FZfSUidRgrssU54-0LM8FsB1Svd/view?usp=drive_link) · [Press kit](#press-kit) · [Initial plan](https://docs.google.com/document/d/1fWs5TibhDMsqMZSN_KGolOYsSrSLM5gt8ZdnQY0NIK0/edit?usp=drive_link)
 
