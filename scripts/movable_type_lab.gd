@@ -138,7 +138,7 @@ func _center(label: String, baseline: float, font_size: int) -> void:
 	draw_string(BODY_FONT, Vector2(0, baseline), label, HORIZONTAL_ALIGNMENT_CENTER, 1280, font_size, INK)
 
 func _gui_input(event: InputEvent) -> void:
-	if PuzzleNavigation.is_primary_press(event):
+	if _is_primary_press(event):
 		var point := _local_point(event.position)
 		if not intro_active and _line_is_complete() and EDITOR_LINK.has_point(point):
 			get_tree().change_scene_to_file("res://scenes/sonnet_player.tscn")

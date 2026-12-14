@@ -533,7 +533,7 @@ func _draw_piece(i: int) -> void:
 	_write(word, baseline, tile_font_size, INK)
 
 func _on_main_menu_pressed() -> void:
-	PuzzleNavigation.return_to_menu(self)
+	get_tree().change_scene_to_file("res://main.tscn")
 
 func _set_tray_page(page: int) -> void:
 	tray_page = clampi(page, 0, tray_page_count - 1)
@@ -580,9 +580,12 @@ func _shortcut_input(event: InputEvent) -> void:
 			return
 	get_viewport().set_input_as_handled()
 
+func _is_primary_press(event: InputEvent) -> bool:
+	return event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+
 func _gui_input(event: InputEvent) -> void:
 	if intro_active:
-		if PuzzleNavigation.is_primary_press(event):
+		if _is_primary_press(event):
 			intro_elapsed = maxf(intro_elapsed, intro_hold)
 			_play_paper_sound(-3.0)
 			queue_redraw()

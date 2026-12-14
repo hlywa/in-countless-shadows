@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for test in test_poem_data test_composition test_puzzle_levels test_scene_smoke test_navigation; do
+          for test in test_poem_data test_composition test_scene_smoke test_navigation; do
             echo "::group::${test}"
             godot --headless --path . --script "res://tests/${test}.gd"
             echo "::endgroup::"

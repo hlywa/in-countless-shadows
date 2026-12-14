@@ -21,7 +21,7 @@ Codex checked the following changes during the December 14 revisions.
 
 ## Automated checks
 
-All five suites passed on a clean import with Godot 4.7.2. The Pages workflow runs them with Godot 4.7 stable before exporting. They cover poem data, word order and undo, puzzle rules, scene loading, and navigation. Save checks include duplicate IDs, unsupported versions, and word widths in older saves. Quitting during playback produced an audio warning that cleared when playback finished.
+The December 14 build cited above passed five suites with Godot 4.7.2. After the retired scenes were removed, Codex ran the four remaining suites on a clean import with Godot 4.7.2. Poem data, composition and undo, scene loading, and navigation all passed. This cleanup has not been played manually or deployed. The Pages workflow runs the four suites with Godot 4.7 stable before exporting. Save checks include duplicate IDs, unsupported versions, and word widths in older saves. Quitting during playback in an earlier check produced an audio warning that cleared when playback finished.
 
 Run from the project directory with the Godot executable on your path.
 
@@ -29,7 +29,6 @@ Run from the project directory with the Godot executable on your path.
 godot --headless --path . --editor --quit
 godot --headless --path . --script res://tests/test_poem_data.gd
 godot --headless --path . --script res://tests/test_composition.gd
-godot --headless --path . --script res://tests/test_puzzle_levels.gd
 godot --headless --path . --script res://tests/test_scene_smoke.gd
 godot --headless --path . --script res://tests/test_navigation.gd
 ```

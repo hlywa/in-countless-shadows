@@ -9,9 +9,6 @@ func _initialize() -> void:
 		"res://main.tscn",
 		"res://scenes/title_screen.tscn",
 		"res://scenes/level_select.tscn",
-		"res://scenes/volta_level.tscn",
-		"res://scenes/rhyme_level.tscn",
-		"res://scenes/meter_level.tscn",
 		"res://scenes/movable_type_lab.tscn",
 		"res://scenes/sonnet_player.tscn"
 	]:
