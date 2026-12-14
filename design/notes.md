@@ -40,6 +40,8 @@ Codex saved the original paper rustle as a WAV and changed the title to print on
 
 Rachel chose EB Garamond for the full poem. Codex set the font, fixed the word bank arrows, and updated the poetry marks. The editor now checks the poem when its words move and uses those results when it draws the page. Codex replaced the ink drips with the word settling on release and added the ink impression in the reading view.
 
+Codex corrected the rhyme table and the reading view’s save, load, and export messages. The rhyme table groups *eyes* with *lies* because both end in a z sound. It groups *high* with *my* because both end on the vowel.
+
 ## References
 
 Boluk, Stephanie, and Patrick LeMieux. *Metagaming: Playing, Competing, Spectating, Cheating, Trading, Making, and Breaking Videogames*. University of Minnesota Press, 2017.

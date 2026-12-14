@@ -35,6 +35,7 @@ func _layout_word_bank() -> void:
 		pieces[id]["tray_page"] = 0
 		x += float(pieces[id]["width"]) + TRAY_WORD_GAP
 
+# Original order unlocks the editor.
 func _line_is_complete() -> bool:
 	var ids: Array = composition.lines[featured_line]
 	if ids.size() != pieces.size():

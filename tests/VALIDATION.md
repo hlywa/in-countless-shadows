@@ -38,6 +38,8 @@ Codex rebuilt the eight-word line in Chrome and opened The Whole Sonnet. Moving 
 
 In Godot 4.7.2, Codex compared frames at release, halfway through the movement, and at rest. The word moved down three pixels in both scenes and could be picked up again immediately. The reading view's ink was darkest when it opened and lighter in each of the next two samples.
 
+In Chrome, Codex changed the last words of lines 1 and 3. The editor counted one rhyme for *my / high*, zero for *eyes / high*, and one for *eyes / lies*. In Read, L showed “No saved composition yet” before the first save. S and E each showed a confirmation. After moving *eyes* to line 5, L restored it to line 1 and showed “Composition loaded.”
+
 ## Automated checks
 
 All five suites passed on a clean import in Godot 4.7.2. The Pages workflow uses Godot 4.7 stable and runs the suites before exporting the game.

@@ -58,7 +58,7 @@ const SAVE_PATH := "user://composition.json"
 @onready var paper_volume_db := paper_sound.volume_db
 @onready var page_controls := get_node_or_null("WordBankPages") as HBoxContainer
 
-# Include the tray page so undo returns the player to the same words.
+# Undo restores the bank page.
 func _snapshot() -> Dictionary:
 	return {"lines":composition.capture(),"page":tray_page}
 
@@ -116,12 +116,12 @@ func _layout_composition() -> void:
 			x += float(pieces[id]["width"]) + LINE_WORD_GAP
 	_refresh_form_report()
 
-# The held word has already been lifted from the composition.
 func _insertion_index(line_number: int, drop_x: float) -> int:
 	var x := _line_left()
 	var line: Array = composition.lines[line_number]
 	for index in range(line.size()):
 		var width: float = pieces[line[index]]["width"]
+		# Midpoints separate insertion positions.
 		if drop_x < x + width * 0.5:
 			return index
 		x += width + LINE_WORD_GAP
@@ -155,7 +155,7 @@ func _load_composition() -> void:
 
 func _restore_saved_composition(contents: String) -> void:
 	var parsed: Variant = JSON.parse_string(contents)
-	# Godot reads JSON numbers as floats. Check the type before comparing the version.
+	# JSON numbers load as floats.
 	if not (parsed is Dictionary and parsed.get("lines") is Array
 			and parsed.get("version") is float and parsed["version"] == 1.0):
 		_notify("Save format not recognized.", OXBLOOD)
@@ -247,11 +247,12 @@ func _make_words() -> void:
 		for word_index in range(words.size()):
 			var word: String = words[word_index]
 			var width := maxf(29.0, BODY_FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, tile_font_size).x + 2.0 * tile_padding)
+			# Repeated words need distinct IDs.
 			pieces.append({"word":word, "width":width,
 				"line":line_number, "word_index":word_index,
 				"syllables":PoemData.syllable_count(word)})
 	composition = CompositionState.new(pieces.size())
-	# Use the same word order in the bank each time the scene opens.
+	# Repeat the shuffle each game.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 17017
 	for i in range(pieces.size()):
@@ -416,7 +417,7 @@ func _draw_form_report(model: Dictionary) -> void:
 	_write("%d of 14 lines contain words" % int(model["filled"]),Vector2(left,611),15,TEAL)
 	_write("%d of 7 rhyme pairs connected" % int(model["rhymes"]),Vector2(left,633),14,COPPER)
 	_write("%d lines have ten syllables" % int(model["ten"]),Vector2(left,654),14,TEAL)
-	if bool(model["complete"]):
+	if bool(model["complete"]) and feedback_message.is_empty() and dragging < 0:
 		_write("All words placed. Press R to read.",Vector2(110,701),15,OXBLOOD)
 
 func _draw() -> void:
@@ -465,8 +466,9 @@ func _page() -> void:
 		_draw_drop_preview()
 	if reading_view and not intro_active:
 		_draw_reading_view(form_report)
-	if not reading_view and dragging < 0 and not feedback_message.is_empty():
-		_write_fitted(feedback_message,Vector2(110,701),15,feedback_color,760.0)
+	if dragging < 0 and not feedback_message.is_empty():
+		var status_position := Vector2(435, 680) if reading_view else Vector2(110, 701)
+		_write_fitted(feedback_message, status_position, 15, feedback_color, 740.0)
 
 func _drop_target(p: Vector2, id: int) -> Dictionary:
 	if not _stage_rect().has_point(p):
@@ -526,6 +528,7 @@ func _draw_piece(i: int) -> void:
 		draw_line(r.position+Vector2(4,tile_height-2),r.position+Vector2(r.size.x-4,tile_height-2),Color(INK,0.15),1.0)
 	var baseline := r.position + Vector2(tile_padding, tile_font_size + 3)
 	if i == settling_word:
+		# Keep the hitbox still.
 		baseline.y -= SETTLE_DISTANCE * settle_left / SETTLE_DURATION
 	_write(word, baseline, tile_font_size, INK)
 
@@ -563,6 +566,7 @@ func _shortcut_input(event: InputEvent) -> void:
 			queue_redraw()
 		KEY_R when whole_sonnet:
 			reading_view = not reading_view
+			feedback_message = ""
 			impression_left = IMPRESSION_DURATION if reading_view else 0.0
 			page_controls.visible = not reading_view
 			queue_redraw()
@@ -623,6 +627,7 @@ func _word_at(point: Vector2) -> int:
 
 func _start_drag(id: int, point: Vector2) -> void:
 	var old_line := composition.find_line(id)
+	# Invalid drops restore this arrangement.
 	drag_snapshot = _snapshot()
 	mouse_at = point
 	composition.remove_word(id)

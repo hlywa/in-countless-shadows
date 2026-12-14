@@ -1,8 +1,8 @@
 extends RefCounted
 class_name PoemData
 
-## Hand-authored formal data. Indices are zero-based.
-## Meter and rhyme use the working editorial readings.
+## Line indices start at zero.
+## Stress and rhyme are provisional.
 
 const SONNET_LINES := [
 	"Who will believe my verse in time to come,",
@@ -40,11 +40,11 @@ static func rhyme_partner(line_index: int) -> int:
 			return pair.a
 	return -1
 
-# These sound families apply wherever a word is placed.
+# Group by the ending sound.
 const SOUND_FAMILIES := {
 	"come":"COME", "tomb":"TOMB", "some":"COME",
 	"deserts":"DESERTS", "parts":"PARTS",
-	"eyes":"EYE", "lies":"EYE",
+	"eyes":"EYES", "lies":"EYES",
 	"graces":"ACES", "faces":"ACES",
 	"age":"AGE", "rage":"AGE",
 	"tongue":"TONGUE", "song":"SONG",
@@ -58,6 +58,7 @@ const SOUND_FAMILIES := {
 	"verse":"ERSE", "worse":"ERSE",
 	"men":"EN", "then":"EN"
 }
+# These pairings remain provisional.
 const EDITORIAL_RHYME_PAIRS := [["come","tomb"],["deserts","parts"],["tongue","song"]]
 const SYLLABLE_OVERRIDES := {
 	"believe":2, "deserts":2, "heaven":2, "poet's":2, "beauty":2, "numbers":2,
@@ -124,7 +125,7 @@ static func word_relation(left_word: String, right_word: String) -> String:
 		return "echo"
 	return ""
 
-# A question mark marks an unknown stress.
+# ? means uncertain stress.
 const STRESS_PATTERNS := {
 	"who":"?","will":"?","believe":"01","my":"?","verse":"1","in":"?",
 	"time":"1","to":"?","come":"1","if":"?","it":"?","were":"?",

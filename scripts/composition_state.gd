@@ -1,6 +1,6 @@
 extends RefCounted
 class_name CompositionState
-## Logical word order is authoritative; screen coordinates are projections.
+## Lines store ordered word IDs.
 const LINE_COUNT := 14
 var lines: Array = []
 var word_count := 0
